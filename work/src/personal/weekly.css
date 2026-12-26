@@ -1,0 +1,163 @@
+#dock[role='main'] #panel[data-view='weekly'] {
+  width: min(100% - 2 * var(--pad), 980px);
+}
+
+#panel[data-view='weekly'] {
+  .wk-nav,
+  .wk-actions,
+  .wk-answer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .wk-nav {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--edge);
+    flex-wrap: wrap;
+  }
+  .wk-nav strong {
+    font-size: 15px;
+    font-weight: 600;
+    margin-right: auto;
+  }
+  .wk-nav > :last-child {
+    color: var(--accent);
+    padding-inline: 10px;
+  }
+  .wk-columns {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(20px, 4cqw, 44px);
+    padding-top: 24px;
+    font-size: 13px;
+  }
+  .wk-columns h3,
+  .wk-kicker {
+    color: var(--visited);
+    font-size: 12px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 12px;
+  }
+  .wk-log ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wk-log li {
+    display: grid;
+    grid-template-columns: 7ch 13ch 1fr;
+    align-items: baseline;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--edge);
+    gap: 0 1ch;
+  }
+  .wk-log time,
+  .wk-log small,
+  .wk-log summary,
+  .wk-empty,
+  .wk-notes > p,
+  .wk-editor p,
+  .wk-evidence {
+    color: var(--quiet);
+    font-size: 12px;
+  }
+  .wk-log small {
+    margin-left: .5ch;
+  }
+  .wk-log summary {
+    padding: 10px 0;
+  }
+  .wk-task,
+  .wk-occurrence {
+    color: var(--accent);
+  }
+  .wk-postponed {
+    color: var(--quiet);
+  }
+  .wk-empty {
+    padding-block: 14px;
+    border-block: 1px dashed var(--edge);
+  }
+  .wk-notes {
+    padding-left: clamp(16px, 3cqw, 32px);
+    border-left: 1px solid var(--edge);
+  }
+  .wk-answer,
+  .wk-topic,
+  .wk-own {
+    padding-block: 14px;
+    border-top: 1px solid var(--edge);
+  }
+  .wk-notes h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .wk-notes .wk-evidence,
+  .wk-answer p {
+    margin: 4px 0 0;
+  }
+  .wk-answer {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wk-answer button {
+    flex: none;
+  }
+  .wk-actions {
+    flex-wrap: wrap;
+  }
+  .wk-actions button {
+    padding-inline: 8px;
+  }
+  .wk-editor {
+    max-width: 60ch;
+    margin: 32px auto;
+  }
+  .wk-editor h3 {
+    font-size: 16px;
+  }
+  .wk-editor .wk-actions {
+    margin-top: 20px;
+  }
+
+  @container (max-width: 735px) {
+    .wk-columns {
+      grid-template-columns: 1fr;
+      padding-top: 18px;
+    }
+    .wk-notes {
+      border: none;
+      padding: 0;
+    }
+  }
+  @container (max-width: 500px) {
+    .wk-nav strong {
+      flex: 1 0 100%;
+    }
+    .wk-nav > :last-child {
+      margin-left: auto;
+    }
+    .wk-nav button {
+      padding-inline: 6px;
+    }
+    .wk-log li {
+      grid-template-columns: 7ch 1fr;
+    }
+    .wk-log li > :last-child {
+      grid-column: 2;
+    }
+    .wk-editor input[name='note'] {
+      font-size: 16px;
+    }
+  }
+  @media (pointer: coarse) {
+    button,
+    .wk-log summary {
+      min-height: 44px;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+.moving-item, .moving-item * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.drag-clue { position:fixed; pointer-events:none; inset:0 auto auto 0; margin:0; max-width:min(312px, calc(100vw - 12px)); width:max-content; padding:6px 10px; color:var(--text); background:var(--pane); border:1px solid var(--well-rule); box-shadow:0 4px 12px #0006; font:13px/1.4 var(--reading); font-variant-numeric:tabular-nums; }
+.drag-clue strong,.drag-clue span {display:block; overflow:hidden; text-overflow:ellipsis;overflow-wrap:anywhere}
+.drag-clue strong {font-weight:560;white-space:nowrap}
+.drag-clue span {font-size:13px;color:var(--accent);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.drag-clue.not-allowed {border-color:var(--edge)}
+.drag-clue.not-allowed span {color:var(--spark)}
+.drag-clue::backdrop {pointer-events:none;background:none}
+
+/* Tint the contents as well as the whitespace, without changing hit testing
+   or moving anything when a well receives the pointer. */
+.drop-well { position:relative; isolation:isolate; }
+#canvas .drop-well[data-drop-zone] :is([data-current-item],[data-dragging]) { box-shadow:none; }
+.drop-well[data-drop-zone]::after {
+  --wash:var(--accent);
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:color-mix(in srgb,var(--wash) 13%,transparent);
+  border:2px solid var(--wash);
+}
+.drop-well[data-drop-zone=no]::after { --wash:var(--spark); background:color-mix(in srgb,var(--wash) 6%,transparent); }

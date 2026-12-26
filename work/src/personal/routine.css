@@ -1,0 +1,153 @@
+#panel[data-view='upcoming'] {
+  .repeat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-block: 4px;
+  }
+  .repeat-heading h3 {
+    margin: 0;
+  }
+  .repeat-row {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .repeat-row .life-main {
+    align-items: flex-start;
+    flex-basis: min(100%, 28ch);
+  }
+  .repeat-row .repeat-next {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .repeat-preset .life-main {
+    padding: 6px 11px;
+  }
+  .repeat-plan {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .repeat-plan .life-meta {
+    max-width: 26ch;
+    color: var(--spark);
+  }
+  .repeat-detail {
+    overflow-wrap: anywhere;
+  }
+  .repeat-detail > p + p {
+    margin-top: 10px;
+  }
+  .repeat-series {
+    padding-top: 14px;
+    margin-top: 22px;
+    border-top: 1px solid var(--edge);
+  }
+  .repeat-series button {
+    margin-top: 6px;
+    padding-inline: 0;
+  }
+  .repeat-fields {
+    display: grid;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15ch), 1fr));
+    column-gap: 12px;
+  }
+  .life-form.repeat-edit {
+    width: min(100%, 840px);
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 12px 32px;
+    margin-top: 16px;
+  }
+  .repeat-edit > .life-meta:first-child, .repeat-edit .form-actions { grid-column: 1 / -1; margin: 0; }
+  .repeat-edit > label, .repeat-edit > .repeat-fields, .repeat-hint { grid-column: 1; }
+  .repeat-edit label:not(.tick), .repeat-edit .tick { margin: 0; }
+  .repeat-edit .repeat-fields { grid-template-columns: minmax(0,1fr) minmax(0,1fr); row-gap: 10px; }
+  .repeat-edit .repeat-hint { margin: 0; }
+  .repeat-edit .repeat-windows { grid-column: 2; grid-row: 2 / 7; min-width: 0; }
+  .repeat-edit .form-actions { border-top: 1px solid var(--edge); padding-top: 12px; }
+  .repeat-fields .tick {
+    min-height: 42px;
+  }
+  .repeat-hint {
+    margin-block: 8px 12px;
+  }
+  .repeat-windows {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .repeat-windows legend {
+    font-size: 12px;
+    margin-bottom: 4px;
+    padding: 0;
+  }
+  .repeat-windows legend span {
+    color: var(--quiet);
+  }
+  .repeat-windows .life-actions { margin: 3px 0 8px; gap: 4px; }
+  .repeat-windows .life-actions button { padding-inline: 7px; }
+  .repeat-windows .copy-hours { font-size: 12px; color: var(--accent); margin-top: 4px; }
+  .repeat-window input:disabled { visibility: hidden; }
+  .repeat-window {
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    max-width: 46ch;
+    color: var(--quiet);
+    border-top: 1px solid var(--edge);
+  }
+  .repeat-window .tick {
+    margin: 0;
+    cursor: pointer;
+    min-height: 40px;
+    gap: 8px;
+  }
+  .repeat-window:has(:checked) .tick {
+    color: var(--text);
+  }
+  .repeat-window input[type='time'] {
+    min-height: 36px;
+    padding: 4px;
+    border-color: transparent;
+  }
+  .repeat-window:not(:has(:checked)) span { visibility: hidden; }
+  @container (max-width: 740px) {
+    .life-form.repeat-edit { display: flex; flex-direction: column; align-items: stretch; max-width: 440px; }
+    .repeat-edit .form-actions { position: sticky; bottom: 0; background: var(--bg); padding-block: 8px; }
+    .repeat-edit .repeat-windows { max-width: none; }
+  }
+  @container (max-width: 560px) {
+    .repeat-row .life-main {
+      flex: 1 0 100%;
+    }
+    .repeat-plan .life-meta {
+      max-width: none;
+    }
+    .repeat-window {
+      gap: 4px;
+      grid-template-columns: 7ch minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .repeat-window input[type='time'] {
+      padding-inline: 0;
+      min-width: 0;
+    }
+    .repeat-edit .repeat-fields { column-gap: 8px; }
+    .repeat-edit .repeat-fields :is(select,input:not([type=checkbox])) { padding-inline: 6px; min-width: 0; }
+  }
+  @media (pointer: coarse) {
+    .repeat-window .tick,
+    .repeat-window input[type='time'],
+    .repeat-row button,
+    .repeat-heading button,
+    .repeat-detail button {
+      min-height: 44px;
+    }
+  }
+}

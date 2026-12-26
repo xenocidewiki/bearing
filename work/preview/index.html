@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="robots" content="noindex">
+    <title>Projects · Roadmap</title>
+    <link rel="stylesheet" href="/build/roadmap.css">
+    <script defer src="/build/roadmap.js"></script>
+  </head>
+  <body>
+    <div id="storage-error" role="alert" hidden>
+      <span></span>
+      <button type="button" class="subtle" data-export-recovery>Download recovery JSON · includes Inbox</button>
+    </div>
+    <div id="viewport">
+      <div id="surface">
+        <header id="bar"></header>
+        <div id="desk">
+          <aside id="rail" aria-label="Navigation" hidden></aside>
+          <div id="workarea">
+            <main id="canvas" class="work-pane"></main>
+            <div id="splitter" hidden role="separator" aria-label="Resize comparison" aria-controls="comparison" tabindex="0"></div>
+            <aside id="comparison" aria-label="Reference" hidden></aside>
+          </div>
+        </div>
+        <div id="tools" popover="manual" role="dialog"></div>
+      </div>
+    </div>
+    <div id="feedback" role="group" aria-label="Recent changes">
+      <button id="recent" type="button" data-focus="result" popovertarget="change-history" aria-label="Recent changes">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v5h5M3 7a7.5 7.5 0 1 1 0 6M10 6v4l3 2"/></svg>
+        <span role="status" aria-live="polite" aria-atomic="true">Changes</span>
+      </button>
+      <button id="show" type="button" aria-label="Open affected task" title="Open affected task" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5H4v11h11v-4M9 11l7-7m-6 0h6v6"/></svg><span class="empty:hidden"></span>
+      </button>
+      <button id="undo" type="button" disabled aria-label="Undo" title="Nothing to undo">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3 3 8l5 5M3 8h9a5 5 0 0 1 5 5v2"/></svg>
+      </button>
+    </div>
+    <section id="change-history" popover="auto" aria-label="Recent changes">
+      <div><h2>Recent changes</h2><button popovertarget="change-history" popovertargetaction="hide" aria-label="Close history">×</button></div>
+      <button id="history-undo" class="subtle" type="button"></button>
+      <ol></ol>
+    </section>
+    <noscript>Roadmap needs JavaScript. This workspace uses fictional work.</noscript>
+  </body>
+</html>

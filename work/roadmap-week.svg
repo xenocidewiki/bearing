@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="452" viewBox="0 0 980 452" role="img" aria-labelledby="title desc">
+  <title id="title">Week of 5–11 April 2027 · Thursday</title>
+  <desc id="desc">Fixed time appears above work, never as tasks. The review branches into a draft you can do today and a verification held up by JR's sample. A proposal can move to next week. An incident arrived Wednesday.</desc>
+  <style>
+    :root { color-scheme:light dark; --fg:#182835; --muted:#526577; --accent:#006c54; --warning:#955005; --border:#bdcbd0; --surface:#edf3f4 }
+    @media (prefers-color-scheme:dark) { :root { --fg:#f1f0df; --muted:#a3b7bb; --accent:#94f2bd; --warning:#ffd088; --border:#35454d; --surface:#0c151b } }
+    text { font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; fill:currentColor; color:var(--fg) }
+    path,circle,rect { stroke:currentColor; color:var(--border); stroke-width:1.5; fill:none }
+    .mono,.num,.label { font:14px 'SFMono-Regular',Consolas,monospace }
+    .label { font-size:12px; font-weight:650; letter-spacing:1.2px }
+    .num,.end { text-anchor:end }
+    .head { font-size:20px; font-weight:680; letter-spacing:-.4px }
+    .title { font-size:17px; font-weight:650 }
+    .strong { font-weight:650 }
+    .dim { color:var(--muted) }
+    .hot { color:var(--accent) }
+    .wait { color:var(--warning) }
+    .wash { fill:currentColor; stroke:none; opacity:.09 }
+    .rail { fill:var(--surface); stroke:none }
+    .fine { stroke-width:1 }
+    .track { stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  </style>
+  <rect x="5" y="5" width="151" height="442" rx="6" class="rail"/>
+  <path d="M22 20v5m0-2.5h13m0-2.5v5M27 27v5m0-2.5h14m0-2.5v5M23 34v5m0-2.5h11m0-2.5v5" class="hot track"/>
+  <text x="51" y="34" class="label">ROADMAP</text>
+  <path class="fine" d="M18 55H143M18 220H143M174 55H961M174 142H961M174 282H961M174 342H961M174 411H961"/>
+  <text x="31" y="85">Inbox</text><text x="132" y="85" class="num">6</text>
+  <rect x="14" y="98" width="132" height="34" rx="4" class="hot wash"/>
+  <path d="M15 104v22" class="hot track"/>
+  <text x="31" y="120" class="hot strong">Week</text>
+  <text x="31" y="154">Projects</text><text x="31" y="190">Timeline</text>
+  <text x="25" y="248" class="label dim">SAVED</text>
+  <text x="25" y="280">I follow up</text><text x="131" y="280" class="num wait">1</text>
+  <text x="25" y="314">No owner</text><text x="131" y="314" class="num dim">2</text>
+  <path class="hot track" d="M25 382h12m-6-6v12"/>
+  <text x="47" y="387" class="hot strong">Capture</text><text x="132" y="387" class="num dim">C</text>
+  <text x="25" y="432" class="dim">Collapse</text><text x="132" y="432" class="num dim">[</text>
+  <text x="178" y="35" class="head">5–11 Apr</text>
+  <path d="M285 22l-6 6 6 6m22-12 6 6-6 6" class="dim track"/>
+  <text x="349" y="34" class="hot strong">Week</text>
+  <path d="M348 53h41" class="hot track"/>
+  <text x="418" y="34" class="dim">Month</text>
+  <text x="495" y="34" class="dim">Quarter</text>
+  <text x="584" y="34" class="dim">Year</text>
+  <text x="718" y="34" class="hot strong">+  Plan work</text>
+  <path d="M847 23h16m-13 5h10m-7 5h4" class="dim track"/>
+  <text x="875" y="34">Filter</text><text x="950" y="34" class="num dim">/</text>
+  <text x="178" y="80" class="label dim">FIXED TIME</text>
+  <text x="178" y="109" class="mono dim">09–17</text>
+  <text x="302" y="81" class="mono dim">Mon</text><text x="436" y="81" class="mono dim">Tue</text>
+  <text x="570" y="81" class="mono dim">Wed</text><text x="704" y="81" class="mono strong hot">Thu 08</text><text x="838" y="81" class="mono">Fri</text>
+  <path d="M302 104h112m22 0h112m22 0h112m22 0h112m22 0h112" class="dim fine"/>
+  <path d="M316 104h14m35 0h28m43 0h14m21 0h21m35 0h7m43 0h14m7 0h56m64 0h14m120 0h7" class="dim" style="stroke-width:9"/>
+  <path d="M760 99h56v10h-56zM760 108l9-9m0 10 10-10m0 10 10-10m0 10 10-10m0 10 10-10m0 10 7-7" class="wait"/>
+  <text x="815" y="130" class="wait num">On call 13–17</text>
+  <path d="M302 121h11v9h-11z" class="dim" style="fill:currentColor;stroke:none"/>
+  <text x="322" y="130" class="dim mono">Calendar busy</text>
+  <path d="M182 164l5 5 5-5" class="dim track"/>
+  <text x="207" y="172" class="title">Make the rollout reviewable</text>
+  <text x="955" y="171" class="num dim">Relay / Kubernetes</text>
+  <text x="207" y="196" class="dim">Risks listed. The draft can go ahead without a sample event.</text>
+  <path d="M217 207v44q0 9 9 9h13" class="wait track"/>
+  <path d="M217 207v7q0 9 9 9h13" class="hot track"/>
+  <circle cx="244" cy="223" r="4.5" class="hot track"/>
+  <path d="M239 260l5-5 5 5-5 5z" class="wait track"/>
+  <rect x="259" y="206" width="702" height="34" rx="4" class="hot wash"/>
+  <text x="271" y="228" class="strong">Draft the alert description</text>
+  <text x="561" y="228" class="mono dim">Me</text><text x="611" y="228" class="hot">Ready · ~45 min</text>
+  <text x="929" y="228" class="end hot strong">Details</text>
+  <path d="M939 221l5 5 5-5" class="hot track"/>
+  <text x="271" y="265">Verify the alert with a sample</text>
+  <text x="561" y="265" class="mono dim">Me</text><text x="611" y="265" class="dim">Asked JR · Mon</text>
+  <text x="929" y="265" class="end wait strong">Check today</text>
+  <path d="M939 258l5 5 5-5" class="wait track"/>
+  <text x="207" y="308" class="title">Get the anonymizer ready for review</text>
+  <text x="207" y="330" class="dim">No next move recorded</text>
+  <text x="929" y="316" class="end hot strong">Choose first move</text>
+  <path d="M939 309l5 5 5-5" class="hot track"/>
+  <text x="178" y="366" class="label dim">ADDED SINCE MONDAY</text>
+  <text x="207" y="394">Write up the incident handoff</text>
+  <text x="561" y="394" class="mono dim">Me</text><text x="611" y="394" class="dim">Added Wed</text>
+  <text x="929" y="394" class="end hot">Plan this week</text><path d="M937 389h11m-5-5 5 5-5 5" class="hot track"/>
+  <text x="178" y="436" class="dim">Planned work left</text>
+  <text x="313" y="436" class="mono strong">~45 min + 1 unknown</text>
+  <text x="569" y="436" class="mono dim">Shift Enter</text><text x="674" y="436">Plan this week</text>
+  <text x="859" y="436" class="mono dim">?</text><text x="954" y="436" class="end">Commands</text>
+</svg>

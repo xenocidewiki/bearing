@@ -1,0 +1,100 @@
+.flow-board {
+  --lane-gap: clamp(5px, .55cqi, 9px);
+  padding: 0 calc(var(--gutter) - var(--lane-gap)) 16px;
+  overflow-wrap: anywhere;
+}
+.flow-away {
+  @apply mb-2 border-b border-edge pb-3 text-[13px] text-quiet;
+  margin-inline: var(--lane-gap);
+  border-bottom-style: solid;
+}
+.flow-away span { @apply mx-1 text-ink; }
+
+/* Adjacent drop targets meet in the gutter. Only the active lane gets a fill. */
+.flow-column {
+  padding: 0 var(--lane-gap) 52px;
+  min-height: clamp(360px, 70dvh, 900px);
+}
+.flow-column h3 { top: var(--filter-height, 0px); border-bottom-style: solid; }
+.flow-column h3 button:is(:hover, [aria-expanded=true]) { @apply bg-raised text-accent; }
+.flow-column ol:not(:empty) + .flow-empty { display: none; }
+.flow-column.drop-well[data-drop-zone]::after { content: none; }
+.flow-column[data-drop-zone] {
+  --wash: var(--accent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--wash) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wash) 60%, transparent);
+}
+.flow-column[data-drop-zone=no] { --wash: var(--spark); }
+.flow-column[data-drop-zone=ok] .flow-empty { @apply text-accent; }
+.flow-card[data-dragging] { opacity: .4; }
+.flow-card, .flow-name, .flow-foot [data-field] { @apply cursor-grab select-none; }
+.flow-card:not([data-dragging]):hover { border-color: var(--control); }
+.flow-card:is([data-current-item], :has([aria-expanded=true], :focus-visible)) {
+  @apply border-accent;
+  background: color-mix(in srgb, var(--accent) 7%, var(--pane));
+}
+.flow-board :is(.flow-card, button, input, select, .flow-editor) { scroll-margin-block-start: 52px; }
+/* The native title button opens the entire card. The only surfaces above it
+   are the owner, action controls and the editor. */
+.flow-name::after { content: ''; position: absolute; inset: 0; border-radius: 4px; }
+#canvas .flow-name:focus { outline: none; }
+.flow-name:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 1px; }
+.flow-hold { background: color-mix(in srgb, var(--waiting) 8%, transparent); }
+.flow-foot button {
+  @apply relative inline-flex min-h-[26px] min-w-[26px] max-w-full items-center justify-center gap-1 rounded px-1;
+}
+.flow-foot [data-field] { @apply justify-start text-left; }
+.flow-foot :is([data-move], [data-board-actions]) { @apply shrink-0 font-medium; }
+.flow-foot [data-move]:not(:has(svg)) { @apply text-accent; }
+.flow-foot [data-resolve]:not(:has(svg)) { @apply border border-edge bg-sheet px-2 text-accent; }
+.flow-foot button:is(:hover, [aria-expanded=true]) { @apply bg-raised text-accent; }
+/* Preserve both the action hit boxes and the space for dates on hover. */
+@media (hover: hover) and (pointer: fine) {
+  .flow-card:not(:hover, :focus-within, :has([aria-expanded=true])) .flow-foot :is([data-move]:has(svg), [data-board-actions]) {
+    opacity: 0;
+  }
+}
+
+.flow-editor, .flow-fields, .flow-choices, .flow-release { @apply grid grid-cols-1 gap-2.5; }
+.flow-editor { @apply relative cursor-auto select-text text-quiet; }
+.flow-editor.anchored { @apply fixed w-[336px] rounded-[5px] p-3; scroll-padding: 8px; }
+.flow-editor.anchored :is(input, select, button) { scroll-margin-block-start: 0; }
+.flow-proposal {
+  @apply min-w-0 rounded-[5px] border border-dashed border-waiting p-3;
+  background: color-mix(in srgb, var(--waiting) 6%, var(--pane));
+}
+.flow-destinations label {
+  @apply flex min-h-9 cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-[13px] text-ink;
+}
+.flow-destinations label:hover { @apply bg-raised; }
+.flow-destinations label:has(:checked) { background: var(--hot); }
+.flow-destinations label:has(:disabled) { @apply cursor-default bg-transparent text-dim; }
+.flow-choices summary { @apply min-h-8 py-1.5; }
+.flow-choices [name=position] { @apply w-full text-[14px] text-ellipsis; }
+.flow-fields label { @apply font-medium text-ink; }
+.flow-fields input { @apply order-1 min-h-[34px] w-full min-w-0 text-[14px] font-normal text-ellipsis; }
+.flow-reason .link { @apply text-[13px]; }
+.flow-actions button { @apply min-h-8 px-2.5 text-[13px]; }
+.flow-release strong { @apply text-ink; }
+.flow-release [data-request] { @apply grid grid-cols-1 gap-2; }
+.flow-release :is(p, button, label) { @apply text-[13px]; }
+.flow-release :is(input, button) { @apply max-w-full; }
+.flow-release [data-reschedule] { @apply min-w-0 flex-wrap; }
+.flow-fields p:empty, .flow-board [hidden] { display: none; }
+
+@container canvas (max-width: 960px) {
+  .flow-columns {
+    grid-template-columns: repeat(4, clamp(245px, 32cqi, 280px));
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-padding-inline: var(--lane-gap);
+  }
+  .flow-column h3 { top: 0; }
+}
+@container canvas (max-width: 700px) {
+  .flow-columns { grid-template-columns: repeat(4, min(86cqi, 300px)); }
+}
+@media (pointer: coarse) {
+  .flow-board :is(.flow-column h3 button, .flow-foot button, .flow-editor button, .flow-editor input:not([type=radio]), .flow-editor select) { @apply min-h-9 min-w-9; }
+}

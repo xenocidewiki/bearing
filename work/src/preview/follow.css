@@ -1,0 +1,91 @@
+.follow {
+  grid-template-columns: minmax(0,1fr) clamp(310px,32cqi,422px);
+  gap: clamp(20px,3cqi,48px);
+  max-width: 1440px;
+  padding-inline: var(--gutter);
+  overflow-wrap: anywhere;
+}
+.follow-contacts { container: contacts / inline-size; }
+.follow aside { @apply border-l border-line pl-5; }
+.follow-head, .follow-party, .follow-about, .follow-actions, .follow-line [data-reschedule] {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+}
+.follow-head, .follow-party { @apply justify-between; }
+.follow-head { @apply min-h-[37px] border-b border-edge pb-2; }
+.follow-head h2 { @apply text-[17px] font-semibold; }
+.follow-head h2 span { @apply ml-1.5 font-mono text-[13px] font-normal text-dim; }
+.follow-empty { @apply py-3 text-[13px] text-dim; }
+.follow-party, .follow-about, .follow-actions { @apply text-[13px]; }
+.follow-party strong { @apply text-[15px] font-semibold; }
+.follow-about { @apply text-quiet; }
+.follow-line {
+  @apply grid min-w-0 grid-cols-1 content-start gap-1.5 py-3;
+  overflow-wrap: anywhere;
+}
+.follow-line + .follow-line, .follow-agenda + .follow-line, .follow-log { @apply border-t border-line; }
+.follow-subject { @apply max-w-[70ch] text-[15px] leading-[1.45]; }
+.follow-line > .follow-task { @apply justify-self-start; }
+.follow-line .follow-task { @apply min-h-[24px] px-0 text-left text-[13px] font-normal text-quiet underline-offset-4; }
+.follow-open { @apply text-accent underline-offset-4; }
+.follow-line:has(.follow-manage summary:focus,[data-follow=ask]:focus),.follow-line[data-reply]:focus { background:var(--hot);box-shadow:0 0 0 6px var(--hot); }
+.follow-line .follow-task:not(.link) { @apply text-accent; }
+.follow-line .follow-task:hover, .follow-actions > button:not(.primary,.subtle):hover, .follow summary:hover,
+.task-exchanges button:hover, .wk-chases button:hover { @apply text-accent underline underline-offset-4; }
+.follow-actions { @apply mt-1; }
+.follow-manage { @apply min-w-0; }
+.follow-manage summary { @apply w-fit py-1 text-quiet; }
+.follow-manage[open] { @apply basis-full; }
+.follow-line:not([data-check-draft]) .check-draft, .follow-manage[open] summary .check-draft { display: none; }
+.wk-replies .follow-actions { @apply gap-2; }
+.wk-replies .follow-actions button { @apply min-h-8; }
+.follow-log > summary { @apply py-3 text-quiet; }
+.follow-log > summary + .follow-line { @apply pt-0; }
+.follow-line [data-reschedule] { @apply items-end gap-x-2 text-[13px]; }
+.follow-line [data-reschedule] label { @apply flex-[1_1_130px]; }
+.follow-line [data-follow=withdraw]:hover { color: var(--danger); }
+.task-exchanges { overflow-wrap: anywhere; }
+.task-exchanges [data-conversation] { @apply text-left; }
+.task-exchanges .follow-party strong { @apply text-[14px]; }
+
+/* The person and check date form a stable left edge on a wide work surface. */
+@container contacts (min-width: 646px) {
+  .follow-contacts :is([data-request],[data-reply]) {
+    grid-template-columns: clamp(156px,23cqi,200px) minmax(0,1fr);
+    @apply gap-x-5 py-4;
+  }
+  .follow-contacts :is([data-request],[data-reply]) > .follow-party {
+    grid-row: 1 / span 3;
+    @apply flex-col items-start justify-start gap-y-1.5;
+  }
+  .follow-contacts :is([data-request],[data-reply]) > :not(.follow-party) { grid-column: 2; }
+}
+@container canvas (max-width: 870px) {
+  .follow { @apply grid-cols-1; }
+  .follow aside { @apply border-l-0 pl-0; }
+}
+
+/* These forms also appear in the task inspector and hold-release controls. */
+.follow-line :is(button,form,label,input,select), .follow-actions, .follow-actions button, .follow-add > label {
+  @apply min-w-0 max-w-full whitespace-normal;
+  overflow-wrap: anywhere;
+}
+.follow-line label, .follow-add > label { @apply grid gap-1 text-[13px] text-quiet; }
+.follow-line :is(input,select), .follow-add > label input { @apply w-full text-[14px] text-ink; }
+.follow-line input[type=date] { @apply text-[13px] tabular-nums; }
+.follow-line [data-ask], .follow-add { @apply grid gap-2.5; }
+.follow-add { @apply my-2 rounded-sm border border-edge bg-sheet p-3; }
+.follow-line [data-ask] label { grid-template-columns: minmax(0,1fr) minmax(128px,54%); @apply items-center; }
+.follow-line [data-ask] input[type=date] { max-width: 170px; }
+.follow-line [data-ask] .follow-request-text { @apply grid-cols-1; }
+.follow-line [data-ask] label.follow-link-hold { @apply flex cursor-pointer items-start gap-2 text-ink; }
+.follow-line [data-record] p { @apply m-0 text-[13px] leading-[1.45] text-quiet; }
+.follow-line [data-record] strong { @apply text-ink; }
+.follow-choices { @apply max-h-[168px] overflow-auto overscroll-contain; }
+.follow-choices label { @apply grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-2 p-1.5; }
+.follow-choices label:hover { @apply bg-raised; }
+.follow-choices label:has(:checked) { background: var(--hot); }
+.follow-choices input, .follow-line .follow-link-hold input { @apply my-0.5 size-4 min-h-0 flex-none; }
+.follow-choices span span { @apply block text-[13px] text-quiet; }
+@media (pointer:coarse) {
+  .follow-line :is(button,select,input), .follow-actions button, .follow-choices label { @apply min-h-9; }
+}

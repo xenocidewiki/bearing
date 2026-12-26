@@ -1,0 +1,128 @@
+.chooser,.overview {margin-inline:var(--gutter);max-width:1390px;padding-bottom:var(--gutter)}
+.chooser-head {grid-template-columns:minmax(0,1fr) minmax(0,296px) auto;padding-block:var(--gutter)}
+.chooser-head [data-new-project],#new-project footer button {min-height:32px}
+.chooser-head [data-new-project] small {@apply text-[12px] font-medium}
+#new-project {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
+#new-project label {@apply grid gap-1.5 text-quiet text-[13px]}
+#new-project input,.group-editor input {@apply w-full text-[15px] bg-canvas min-h-8}
+#new-project [role=alert],.group-editor [role=alert] {@apply col-span-full text-[13px];color:var(--danger)}
+#new-project [role=alert]:empty,.group-editor [role=alert]:empty {display:none}
+#new-project input[aria-invalid],.group-editor input[aria-invalid] {border-color:var(--danger)}
+
+.portfolio-layout {
+  @apply grid items-start;
+  grid-template-columns:minmax(0,1fr) clamp(246px,23cqi,304px);
+  gap:var(--gutter);overflow-wrap:anywhere;
+}
+.launch-list,.branches {@apply rounded-[5px] border border-edge bg-sheet}
+.scope-row {
+  @apply relative isolate grid items-center gap-x-6 gap-y-3;
+  grid-template-columns:minmax(0,1fr) clamp(200px,19cqi,250px);
+  padding:clamp(16px,1.55cqi,22px) var(--gutter);line-height:1.48;
+}
+.scope-row:first-child {border-start-start-radius:inherit;border-start-end-radius:inherit}
+.scope-row:last-child {border-end-start-radius:inherit;border-end-end-radius:inherit}
+.scope-row+.scope-row {@apply border-t border-line}
+.scope-row.subproject {@apply py-3.5}
+.scope-row .scope-name {@apply static min-h-0 text-[17px] text-ink font-semibold;letter-spacing:-.012em}
+.subproject .scope-name {@apply text-[15px]}
+.scope-name svg,.scope-link svg {@apply text-dim}
+.scope-parent {@apply text-quiet font-normal text-[14px]}
+.scope-return,.work-wait {@apply relative z-10 min-h-0}
+.scope-return:hover,.work-wait:hover,.account [data-note]:hover,.trial-note summary:hover {@apply underline underline-offset-4}
+.work-wait {margin-block:-5px;padding-block:5px}
+.scope-row .scope-name::after {content:'';position:absolute;inset:0;z-index:1}
+.scope-row:has(.scope-name:hover) {@apply bg-pane}
+.scope-row:has(.scope-name:focus-visible) {background:var(--hot);box-shadow:inset 3px 0 var(--focus)}
+#canvas .scope-row .scope-name:focus {outline:none}
+.scope-row .scope-name:is(:hover,:focus-visible),.scope-name:is(:hover,:focus-visible) svg,.scope-link:hover svg {@apply text-accent}
+.scope-empty {justify-self:end}
+.scope-track {
+  height:7px;border-radius:2px;
+  /* One notch per task at legible sizes; dense scopes retain exact proportions. */
+  --step:calc(100% / var(--units));
+  mask-image:repeating-linear-gradient(to right,currentColor 0 calc(var(--step) - 2px),transparent calc(var(--step) - 2px) var(--step));
+}
+.scope-track>span {flex-basis:0}
+.scope-activity {min-height:18px}
+
+.scope-sidebar {@apply min-w-0 grid content-start bg-sheet rounded-[5px] border border-line;grid-template-columns:minmax(0,1fr);padding:16px var(--gutter)}
+.scope-sidebar>*+* {@apply mt-4 pt-4 border-t border-line}
+.scope-sidebar h2 {@apply text-[15px] font-semibold}
+.scope-sidebar .scope-link,.scope-sidebar .scope-count {@apply flex items-center gap-2 w-full rounded-[3px]}
+.scope-sidebar .scope-link {@apply min-h-8 font-medium}
+.scope-breakdown .scope-link {@apply font-semibold text-[17px]}
+.scope-breakdown .scope-track {@apply mt-2.5}
+.scope-sidebar .scope-count {@apply min-h-7 text-[13px]}
+.scope-sidebar button.scope-count {@apply text-quiet}
+.scope-sidebar button:is(.scope-link,.scope-count):hover {@apply bg-raised text-accent;box-shadow:0 0 0 4px var(--raised)}
+.scope-sidebar .saved-views h2 {@apply mb-1.5}
+.chooser .scope-sidebar .saved-views {grid-template-columns:minmax(0,1fr)}
+.chooser .scope-sidebar .saved-views [data-recall] {@apply pl-0}
+.trial-note h2 {@apply text-ink}
+.trial-note label input {margin-top:1px}
+
+.account-fields {@apply grid grid-cols-2 mt-2 gap-x-6 gap-y-3 border-y border-edge py-4}
+.account-fields>div:only-child {@apply col-span-full}
+.account-fields h2,.account-fields label {@apply text-[13px] font-medium}
+.account-fields label,.account-fields h2:not(.text-accent) {@apply text-quiet}
+.account-fields p,.account-fields textarea {@apply mt-1 text-[15px] leading-normal whitespace-pre-wrap}
+.account-fields p {max-width:58ch}
+.account-fields textarea {@apply block w-full resize-y bg-canvas}
+.scope-heading {@apply flex flex-wrap items-center justify-between gap-2 mb-2.5}
+.scope-heading h2,.project-start h2 {@apply text-[17px] font-semibold}
+.scope-heading button {@apply text-[13px]}
+.direct-list {container:direct-list / inline-size}
+.direct-task {
+  @apply grid items-center gap-x-2 gap-y-1 border-t border-line px-2 py-2;
+  grid-template-columns:minmax(0,1fr) 110px 86px 134px 68px 28px;
+}
+.direct-list:not(:has([data-week-link])) .direct-task {grid-template-columns:minmax(0,1fr) 110px 86px 134px 28px}
+.direct-task:is(:hover,:focus-within) {@apply bg-pane}
+.direct-task button {@apply text-[13px]}
+.direct-task button:first-child {@apply text-[14px] leading-normal font-medium}
+.direct-task [data-field] {@apply text-quiet}
+.direct-task [data-direct-options] {@apply text-[18px] text-center text-quiet rounded-[3px];grid-column:-2}
+.direct-task button:is(:hover,[aria-expanded=true]),.review-row button:hover {@apply text-accent}
+.direct-task [data-direct-options]:is(:hover,[aria-expanded=true]) {@apply bg-raised}
+.review-row+.review-row {@apply border-t border-line pt-2}
+@container direct-list (max-width:748px) {
+  .direct-list .direct-task {@apply flex flex-wrap gap-x-4 gap-y-0}
+  .direct-task button:first-child {order:-2;flex:1 1 calc(100% - 48px)}
+  .direct-task [data-direct-options] {order:-1;flex:0 0 32px}
+}
+@container canvas (max-width:960px) {
+  .portfolio-layout {grid-template-columns:minmax(0,1fr)}
+  .scope-sidebar {grid-template-columns:repeat(auto-fit,minmax(min(100%,226px),1fr));gap:var(--gutter)}
+  .scope-sidebar>*+*,.chooser .scope-sidebar .saved-views {@apply m-0 p-0 border-0}
+  .scope-sidebar:has(>:only-child) {grid-template-columns:minmax(0,1fr)}
+  .scope-sidebar:has(>:only-child) .scope-breakdown>div:last-child:not(.scope-track) {@apply grid grid-cols-2 gap-x-8}
+  #new-project {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #new-project footer {@apply col-span-full}
+}
+@container canvas (max-width:675px) {
+  .chooser-head {grid-template-columns:minmax(0,1fr) auto}
+  .chooser-head h1 {@apply col-span-full}
+  .scope-row {grid-template-columns:minmax(0,1fr)}
+  .scope-progress:has(.scope-activity) {grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px}
+  .scope-activity {grid-column:2;grid-row:1/3}
+  .scope-empty {justify-self:start}
+  .account-fields {grid-template-columns:minmax(0,1fr)}
+}
+@container canvas (max-width:560px) {
+  #new-project {grid-template-columns:minmax(0,1fr)}
+  #new-project input,.group-editor input,.account-fields textarea {@apply text-[16px] min-h-9}
+  .scope-sidebar {grid-template-columns:minmax(0,1fr)}
+  .scope-sidebar>*+*,.chooser .scope-sidebar .saved-views {@apply border-t border-line pt-4}
+  .scope-progress:has(.scope-activity) {grid-template-columns:minmax(0,1fr)}
+  .scope-activity {grid-column:auto;grid-row:auto}
+  .chooser-head h1 {grid-column:1}
+  .chooser-head [data-new-project] {grid-row:1;grid-column:2}
+  .chooser-head label {grid-column:1/-1}
+}
+@container canvas (max-width:370px) {
+  .scope-sidebar:has(>:only-child) .scope-breakdown>div:last-child:not(.scope-track) {grid-template-columns:minmax(0,1fr)}
+}
+@media (pointer:coarse) {
+  .scope-sidebar button,.scope-row .scope-return,.scope-row .work-wait,.direct-task button {min-height:36px}
+}

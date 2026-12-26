@@ -1,0 +1,190 @@
+/* Floating, docked and sheet inspectors share the same reading measure. */
+#surface {--inspector:clamp(390px,30vw,456px)}
+#desk[data-inspecting] {padding-inline-end:var(--inspector)}
+#lens {
+  @apply overflow-auto overscroll-contain bg-pane text-ink tabular-nums;
+  --inset:16px; --hit:29px; --fact-label:116px;
+  container:task-lens / inline-size; width:min(426px,calc(100vw - 12px)); padding:0;
+  font:420 14px/1.44 var(--reading); overflow-wrap:anywhere; scroll-padding-block:48px 12px;
+}
+#lens.docked {
+  --inset:clamp(16px,1.25vw,21px); width:var(--inspector); max-height:none; max-width:none;
+  border:0; border-left:1px solid var(--edge); border-radius:0; box-shadow:none;
+}
+#lens:focus {outline:none}
+#lens :is(button,select,input) {min-height:var(--hit)}
+#lens :is(input,textarea,select) {max-width:100%;background-color:var(--bg)}
+#lens :is(button,select,input,textarea):focus-visible {outline:2px solid var(--focus);outline-offset:1px}
+#lens .lens-heading {min-height:40px;padding:4px 8px 4px var(--inset)}
+#lens .lens-heading [data-focus=lens-close] {width:var(--hit)}
+#lens .lens-heading [data-focus=back-to-task] {text-align:left;flex:1}
+#lens :is(.task-inspect,.task-edit) {padding:12px var(--inset) 14px}
+#lens>.field-alert {margin:12px var(--inset) 0}
+#lens .field-alert {@apply text-[13px] leading-normal text-waiting}
+#lens .lost-draft {@apply my-2.5 whitespace-pre-wrap select-text}
+#lens .task-link,#lens .task-exchanges [data-question-about] {@apply text-[13px] font-medium text-accent no-underline}
+#lens :is(.task-link,.path-link,.task-exchanges [data-question-about]):hover {@apply text-accent underline underline-offset-4}
+#lens .path-link {padding-block:3px;text-align:left}
+#lens .file-list [aria-current=location] {@apply font-medium text-ink}
+#lens h2.task-title {margin-top:4px;font-size:20px;font-weight:605;letter-spacing:-.018em;line-height:1.28}
+#lens .task-title button {line-height:inherit;letter-spacing:inherit;white-space:pre-line;text-wrap:pretty}
+#lens .task-title svg {@apply mt-1 shrink-0 text-dim}
+#lens .task-title button:hover svg {color:var(--accent)}
+#lens .task-note p {min-width:0}
+#lens .task-note button {margin-top:-4px}
+#lens .task-actions {min-height:34px}
+#lens .task-actions:has(>.task-state) {padding-block:4px 8px}
+#lens .task-stages {@apply rounded border border-line bg-sheet p-0.5}
+#lens .task-stages button {
+  @apply flex grow items-center justify-center rounded-sm text-[13px] text-quiet;
+  padding:5px;line-height:1.3;
+}
+#lens .task-stages button:enabled:hover {@apply bg-raised text-ink}
+#lens :is(.task-stages button,.choice):disabled {cursor:not-allowed;opacity:.65}
+#lens .task-stages [aria-pressed=true] {color:var(--accent);background:var(--hot);box-shadow:inset 0 0 0 1px var(--control)}
+#lens .task-state[data-state=waiting] {color:var(--waiting)}
+#lens .task-state[data-state=done] {color:var(--done)}
+#lens .task-requirement {margin:2px 0 14px;padding-left:12px;border-left:2px solid var(--waiting)}
+#lens .task-requirement h3 {@apply mb-1 text-[13px] font-medium text-waiting}
+#lens .task-requirement .follow-line {@apply mt-2 gap-2 border-0 p-0}
+#lens .task-requirement .follow-line p {@apply mt-1 text-[13px] leading-normal}
+#lens .task-requirement .follow-actions {@apply mt-1 gap-x-3 gap-y-1.5}
+
+/* One quiet band for the dated update, then a single label rail for facts. */
+#lens .task-updates {border-block:1px solid var(--line);padding-block:4px}
+#lens .task-updates:has(.update-line) {background:var(--sheet);margin-inline:calc(-1 * var(--inset));padding:0 var(--inset)}
+#lens .restart-detail:has(.update-line) {padding-block:13px;line-height:1.45}
+#lens .task-updates:has(.update-line):has(.restart-detail:hover) {background:var(--raised)}
+#lens .restart-detail:has(.update-line):hover {color:var(--text)}
+#lens .update-line {@apply grid items-baseline gap-2;grid-template-columns:60px minmax(0,1fr)}
+#lens .update-line>span:first-child,#lens .task-fact>span:first-child {@apply text-[13px] text-quiet}
+#lens .update-line>span:last-child {white-space:pre-wrap}
+#lens .update-line [data-priority=high] {@apply font-medium text-waiting}
+#lens .restart-detail:has(.update-line)+.task-note {margin-block:-4px 5px}
+#lens .task-fact {
+  @apply grid items-center gap-2 rounded-sm text-left;
+  width:calc(100% + 12px);margin-inline:-6px;grid-template-columns:var(--fact-label) minmax(0,1fr);
+  min-height:max(31px,var(--hit));padding:4px 6px;line-height:1.42;
+}
+#lens button.task-property {grid-template-columns:var(--fact-label) minmax(0,1fr) auto}
+#lens button.task-property::after {content:'';width:6px;height:6px;transform:rotate(45deg);border:solid var(--dim);border-width:1px 1px 0 0;margin:0 7px 0 3px}
+#lens .task-fact:is(:hover,:focus-within) {@apply bg-raised text-ink}
+#lens button.task-fact:is(:hover,:focus-visible)>span:last-child {@apply text-accent}
+#lens .task-select {padding-block:0;cursor:pointer}
+#lens .task-select select {
+  @apply w-full appearance-none border-0 bg-transparent text-ink;
+  padding:3px 22px 3px 0;background-image:none;
+}
+#lens .task-select svg {@apply pointer-events-none absolute right-1 text-dim}
+#lens .task-select:hover select {color:var(--accent)}
+#lens .task-origin h3 {@apply mb-1 text-[13px] font-medium text-quiet}
+#lens .task-origin p {@apply whitespace-pre-wrap leading-normal select-text}
+#lens .task-correspondence>button {justify-self:start}
+#lens .task-exchanges [data-conversation] {font-size:14px;line-height:1.45}
+#lens .plan-options summary {min-height:var(--hit);list-style:none}
+#lens .plan-options summary::-webkit-details-marker {display:none}
+#lens .plan-options[open] summary svg,#lens .details-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+#plan-task {grid-template-columns:minmax(0,1fr) auto}
+#plan-preview,#work-log-effect,#lens :is(.filed,.field-hint,.edit-context,.placement-preview) {@apply text-[13px] leading-normal text-quiet}
+#plan-preview strong,#lens .placement-preview strong {@apply font-medium text-ink}
+
+/* Small field pickers stay at the invoker. */
+#lens.quick-chooser {width:350px;--inset:12px}
+#lens[data-chooser=owner],#lens[data-chooser=status] {width:212px}
+#lens[data-chooser=status]:has([name=reason]) {width:304px}
+#lens[data-chooser=due] {width:258px}
+#lens[data-chooser=window],#lens[data-chooser=minutes] {width:342px}
+#lens[data-chooser=placement] {width:366px}
+#lens.quick-chooser .lens-heading {min-height:36px;padding-block:4px;padding-right:4px}
+#lens.quick-chooser .lens-heading>span {white-space:normal;max-height:min(4lh,24dvh);overflow-y:auto;line-height:1.35;scrollbar-width:thin}
+#lens.quick-chooser .task-edit {padding-block:10px 12px}
+#lens.quick-chooser .task-edit:has(.value-list) {padding:6px}
+#lens.quick-chooser .task-edit:has(.value-list) :is(label,.edit-submit,.field-alert) {margin:8px 6px 4px}
+#lens .task-edit h2 {@apply text-[17px] font-semibold;line-height:1.35;text-wrap:pretty}
+#lens .edit-context {@apply mt-1 mb-3}
+#lens .task-edit h3 {@apply mt-2 mb-1.5 text-[13px] font-medium text-quiet}
+#lens .task-edit :is(input,textarea) {@apply block w-full px-2 py-1.5 text-[14px] text-ink;line-height:1.4}
+#lens .task-edit label:not(.task-fact,[hidden]) {@apply grid gap-1 text-[13px] text-quiet}
+#lens .task-edit :is(.choices,.value-list)+label,#lens .task-edit .task-reason {margin-top:10px}
+#lens .task-edit textarea {resize:none;field-sizing:content;min-height:6lh;max-height:34dvh;font:425 15px/1.5 var(--reading)}
+#lens .task-edit textarea[name=title] {font-size:16px;font-weight:500;min-height:3lh}
+#lens .task-edit .restart-edit textarea {min-height:3lh;max-height:26dvh;line-height:1.45}
+#lens .restart-edit textarea[name=next] {min-height:2.7lh}
+#lens .restart-edit select {font-size:14px}
+#lens [data-clear-update] {color:var(--quiet)}
+#lens [data-clear-update]:hover {color:var(--danger)}
+#lens .edit-submit {@apply mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5}
+#lens .edit-submit .link {@apply text-quiet no-underline}
+#lens .edit-submit .link:hover {color:var(--text)}
+#lens .new-task .new-title {@apply mb-2 text-[16px] font-medium}
+#lens.sheet .new-task .edit-submit {@apply sticky bottom-0 z-10 bg-pane pb-2}
+.date-entry {display:grid;position:relative;min-width:0}
+.date-entry:has(input[data-empty])::after {content:'Choose date';pointer-events:none;position:absolute;inset:1px 28px 1px 2px;display:flex;align-items:center;background:var(--bg);color:var(--quiet);padding-left:8px;white-space:nowrap}
+#lens .new-task .task-reason {margin:4px 0 8px}
+#lens .new-task .task-reason input {border-color:var(--waiting)}
+#lens .new-task .edit-submit,#lens #new-extras .task-properties {border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+#new-extras .task-property>span:nth-child(2) {@apply truncate}
+#lens .task-properties .task-edit {padding:8px 4px 10px;border-block:1px solid var(--edge);background:var(--sheet)}
+#lens .task-properties .task-edit :is(h3,.edit-submit) {margin-top:4px}
+#lens .task-inspect [inert] {color:var(--quiet)}
+
+#lens .choices,#lens .exact-range {@apply flex flex-wrap items-center gap-1.5}
+#lens .choices+.choices,#lens .month-matrix+.choices,#lens .tag-choices {margin-top:10px}
+#lens .choices .muted {@apply ml-auto text-[13px]}
+#lens .exact-range {@apply items-end gap-2}
+#lens .exact-range label {flex:1 1 140px;min-width:0;margin-top:10px}
+#lens .choice {@apply rounded-sm bg-sheet px-2 py-1 text-[13px];line-height:1.36}
+#lens .choice:hover {background:var(--raised)}
+#lens .choice[aria-pressed=true] {color:var(--accent);background:var(--hot);box-shadow:inset 0 0 0 1px var(--accent)}
+#lens .choice:focus-visible {outline-offset:-1px;outline-color:var(--text)}
+#lens .value-list,#lens .destinations {@apply grid gap-0.5}
+#lens :is(.value-list,.destinations) .choice {@apply flex items-center;min-height:max(30px,var(--hit));box-shadow:none}
+#lens :is(.value-list,.destinations) .choice:not(:hover,[aria-pressed=true]) {background:transparent}
+#lens :is(.value-list,.destinations) .choice[aria-pressed=true]::after {content:'✓';margin-left:auto;padding-left:8px;color:var(--accent)}
+#lens .placement-preview,#lens .relation {margin-bottom:9px}
+#lens .filed {@apply mt-1 flex items-center justify-between gap-2}
+#lens .filed button {@apply shrink-0 text-quiet underline underline-offset-4}
+#lens .filed button:hover {color:var(--danger)}
+#lens .destinations {@apply my-1.5 overflow-auto overscroll-contain;max-height:min(30dvh,224px);scroll-padding:4px;grid-auto-rows:max-content}
+#lens .destinations .choice {padding-block:6px;min-width:0;overflow-wrap:anywhere}
+#lens .destinations small {@apply mt-0.5 block text-[13px] text-quiet}
+#lens .destinations p {@apply py-2.5 text-quiet}
+#lens .move-preview {@apply basis-full text-[13px] text-accent}
+#lens .month-matrix {@apply grid grid-cols-4 gap-1.5}
+#lens .month-matrix button {@apply text-center}
+#lens .month-matrix [data-quarter] {@apply mr-1 font-semibold}
+#lens .month-matrix [data-quarter][aria-pressed=false] {background:var(--raised)}
+
+/* Give changing destination lists and long notes the scroll region, not Save. */
+#lens:popover-open:has([data-editing=placement],[data-editing=note]),
+#lens :is([data-editing=placement],[data-editing=note]),
+#lens :is([data-editing=placement],[data-editing=note]) .field-body {@apply flex min-h-0 flex-col}
+#lens [data-editing=placement] .field-body {@apply overflow-auto overscroll-contain}
+#lens [data-editing=placement] :is(.choices,.placement-preview,input,.field-hint,.edit-submit) {flex:none}
+#lens [data-editing=placement] .destinations {min-height:96px;flex-shrink:1;align-content:start}
+#lens [data-editing=placement] .edit-submit {@apply mt-1.5 border-t border-line pt-2}
+#lens:not(.docked):has([data-editing=note]) {width:min(650px,95vw);height:min(548px,88dvh)}
+#lens [data-editing=note],#lens [data-editing=note] .field-body {flex:1}
+#lens [data-editing=note] :is(h2,.edit-context) {@apply truncate}
+#lens [data-editing=note] textarea {field-sizing:fixed;min-height:3lh;flex:1;max-height:none}
+#lens [data-editing=note] .edit-submit {margin-top:10px}
+@container task-lens (max-width:355px) {
+  #lens .task-fact {--fact-label:96px}
+  #lens .file-list {flex-wrap:wrap}
+  #lens .task-stages button {padding-inline:2px}
+  #plan-task {grid-template-columns:minmax(0,1fr)}
+}
+@container task-lens (max-width:310px) {
+  #lens .task-stages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lens .update-line {grid-template-columns:minmax(0,1fr);gap:1px}
+}
+@media (pointer:coarse),(max-width:480px) {
+  #lens {--hit:36px;--inset:13px}
+  #lens .task-edit :is(input,textarea,select),#plan-task select {font-size:16px}
+}
+@media (max-height:500px) {
+  #lens [data-editing=placement] .edit-context,#lens [data-editing=placement] .field-hint,#lens [data-editing=note] .edit-context {display:none}
+  #lens [data-editing=placement] :is(.field-body,.choices,.edit-submit) {gap:3px;margin-top:2px}
+  #lens [data-editing=placement] h2 {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+  #lens :is([data-editing=placement],[data-editing=note]) h3 {margin:1px 0 4px}
+}

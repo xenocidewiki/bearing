@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "space": "fictional-planning-trial",
+  "people": [
+    {"id":"me", "name":"Me", "handle":"Me"},
+    {"id":"jr", "name":"Jules Reed", "handle":"JR"},
+    {"id":"al", "name":"Alex Lin", "handle":"AL"}
+  ],
+  "groups": [
+    {"id":"relay", "parentId":"", "kind":"initiative", "title":"Relay", "owner":"me", "summary":"One credential policy. Two runtimes to check.", "next":"Write the alert description while the sample is on its way."},
+    {"id":"kube", "parentId":"relay", "kind":"project", "title":"Kubernetes", "owner":"me", "summary":"The rollout risks are listed.", "next":"Explain what fires the alert and what to check first."},
+    {"id":"detections", "parentId":"kube", "kind":"category", "title":"Detections", "owner":"me", "summary":"Drafting and verification are independent.", "next":"Prepare the handoff for on-call."},
+    {"id":"alerts", "parentId":"detections", "kind":"subcategory", "title":"Alerting", "owner":"me", "summary":"The signal is agreed.", "next":"Prepare the first check a responder should make."},
+    {"id":"credentials", "parentId":"kube", "kind":"category", "title":"Credentials", "owner":"me", "summary":"Policy agreed for both runtimes.", "next":""},
+    {"id":"nomad", "parentId":"relay", "kind":"project", "title":"Nomad", "owner":"jr", "summary":"The runtime has a different event format.", "next":"Find out who handles credential rotation."},
+    {"id":"runtime", "parentId":"nomad", "kind":"category", "title":"Runtime", "owner":"jr", "summary":"Verification needs separate evidence.", "next":"Compare the event fields."},
+    {"id":"nomad-creds", "parentId":"nomad", "kind":"category", "title":"Credentials", "owner":"", "summary":"Policy agreed. Rotation still needs an owner.", "next":"Ask the platform team."},
+    {"id":"identity", "parentId":"", "kind":"initiative", "title":"Identity", "owner":"al", "summary":"The team is moving access reviews to one queue.", "next":"Check that each platform routes requests to the right place."},
+    {"id":"access", "parentId":"identity", "kind":"theme", "title":"Access reviews", "owner":"al", "summary":"Two rollout paths share the same review process.", "next":"Reconcile exceptions before the switch."},
+    {"id":"routing", "parentId":"access", "kind":"project", "title":"Routing", "owner":"al", "summary":"Requests from two platforms now arrive in the same queue.", "next":"Check one example per platform."},
+    {"id":"archive", "parentId":"identity", "kind":"project", "title":"Archive", "owner":"", "summary":"No retention decision yet.", "next":""},
+    {"id":"anon", "parentId":"", "kind":"project", "title":"Anonymizer", "owner":"me", "summary":"Example inputs collected. The export still includes names.", "next":"Identify which fields need to be removed."},
+    {"id":"duty", "parentId":"", "kind":"area", "title":"Duty", "owner":"me", "summary":"Queue coverage, incoming questions and incident follow-up.", "next":"Hand over the outstanding investigation."},
+    {"id":"incident-work", "parentId":"duty", "kind":"category", "title":"Incident follow-up", "owner":"me", "summary":"Containment complete.", "next":"Send a handoff to the next shift."},
+    {"id":"help", "parentId":"duty", "kind":"category", "title":"Cyberhelp", "owner":"", "summary":"Requests for advice from other teams.", "next":""}
+  ],
+  "tasks": [
+    {"id":"draft", "title":"Draft the alert description", "groupId":"alerts", "owner":"me", "status":"doing", "tags":["alerting","handoff"], "window":{"kind":"month","year":2027,"m":4}, "minutes":45, "note":"Explain what fired, who sees it and what to check first. No sample needed to draft.", "checkpoint":{"current":"The alert has a reason code, but no guidance for the responder.","next":"Describe what to check first for a denied image.","at":"2027-04-08T09:15:00.000Z","source":"sample","priority":"high"}},
+    {"id":"verify", "title":"Verify with a sample", "groupId":"alerts", "owner":"me", "status":"waiting", "prior":"ready", "blocker":"JR needs to send a sample rollout event.", "tags":["alerting"], "window":{"kind":"month","year":2027,"m":5}, "note":"Compare the event to what the responder will actually see."},
+    {"id":"walk", "title":"Run an on-call walkthrough", "groupId":"detections", "owner":"al", "status":"ready", "tags":["handoff"], "window":{"kind":"month","year":2027,"m":6}, "note":"Check whether a responder can act on the instructions."},
+    {"id":"policy", "title":"Agree credential policy", "groupId":"credentials", "alsoIn":["nomad-creds"], "owner":"me", "status":"done", "tags":["credentials"], "window":{"kind":"month","year":2027,"m":4}, "note":"One agreement covers both runtimes. The implementation checks are separate."},
+    {"id":"formats", "title":"Compare event formats", "groupId":"runtime", "owner":"jr", "status":"ready", "tags":["events"], "window":{"kind":"month","year":2027,"m":5}, "note":"Identify runtime-specific fields."},
+    {"id":"nomad-review", "title":"Verify the Nomad alert", "groupId":"runtime", "owner":"me", "status":"ready", "tags":["alerting"], "window":{"kind":"quarter","year":2027,"q":2}, "note":"A separate check. Passing the first rollout does not verify this one."},
+    {"id":"confirm", "title":"Confirm the credential owner", "groupId":"nomad-creds", "owner":"", "status":"ready", "tags":["credentials"], "note":"Ask which team owns rotation."},
+    {"id":"first-route", "title":"Verify access review routing — Kubernetes", "groupId":"routing", "owner":"me", "status":"ready", "tags":["routing"], "window":{"kind":"range","from":"2027-04-07","to":"2027-04-07"}, "minutes":20},
+    {"id":"second-route", "title":"Verify access review routing — Nomad", "groupId":"routing", "owner":"al", "status":"ready", "tags":["routing"], "window":{"kind":"quarter","year":2027,"q":2}},
+    {"id":"exceptions", "title":"Reconcile existing exceptions", "groupId":"routing", "owner":"al", "status":"doing", "tags":["access"], "window":{"kind":"range","from":"2027-03-29","to":"2027-04-09"}, "minutes":35},
+    {"id":"route-doc", "title":"Review queue ownership", "groupId":"routing", "owner":"", "status":"ready", "tags":["access"], "due":"2027-05-05"},
+    {"id":"handoff", "title":"Replace the old queue rules", "groupId":"routing", "owner":"al", "status":"ready", "tags":["routing"], "due":"2027-04-30", "window":{"kind":"month","year":2027,"m":7}, "note":"The proposed work month is after the requested handover. Confirm the actual constraint."},
+    {"id":"inputs", "title":"Collect example inputs", "groupId":"anon", "owner":"me", "status":"done", "tags":["examples"], "window":{"kind":"month","year":2027,"m":3}},
+    {"id":"redact", "title":"Identify fields to redact", "groupId":"anon", "owner":"me", "status":"doing", "tags":["privacy"], "window":{"kind":"month","year":2027,"m":5}},
+    {"id":"export", "title":"Check a sample export", "groupId":"anon", "owner":"", "status":"ready", "tags":["privacy","examples"], "window":{"kind":"range","from":"2027-05-13","to":"2027-05-20"}},
+    {"id":"review", "title":"Share a draft for review", "groupId":"anon", "owner":"me", "status":"ready", "tags":["handoff"], "window":{"kind":"month","year":2027,"m":6}},
+    {"id":"incident", "title":"Write up the incident handoff", "groupId":"incident-work", "owner":"me", "status":"doing", "tags":["handoff"], "note":"Record what changed, what remains open and who is covering the queue.", "checkpoint":{"current":"Containment confirmed. The incident note is still open.","next":"Name the next shift’s contact in the handoff.","at":"2027-04-07T16:05:00.000Z","source":"sample"}},
+    {"id":"loose", "title":"Check which services still have public endpoints", "groupId":"", "owner":"", "status":"ready", "tags":[]}
+  ],
+  "relations":[
+    {"from":"walk", "to":"draft", "kind":"requires"},
+    {"from":"walk", "to":"verify", "kind":"requires"},
+    {"from":"nomad-review", "to":"formats", "kind":"requires"},
+    {"from":"nomad-review", "to":"verify", "kind":"related"},
+    {"from":"first-route", "to":"second-route", "kind":"related"},
+    {"from":"review", "to":"export", "kind":"requires"},
+    {"from":"export", "to":"redact", "kind":"requires"}
+  ],
+  "week": {
+    "start":"2027-04-05",
+    "outcomes":[
+      {"id":"rollout", "groupId":"kube", "title":"A responder can review the alert"},
+      {"id":"redaction", "groupId":"anon", "title":"Agree what a safe export should contain"}
+    ],
+    "selections":[{"taskId":"draft", "outcomeId":"rollout"}],
+    "unexpected":["incident"]
+  },
+  "questions":[
+    {"id":"rotation", "taskId":"confirm", "text":"Who can help find the rotation owner?"},
+    {"id":"assumptions", "taskId":"draft", "text":"How should we review the rollout assumptions?"}
+  ],
+  "asks":[{"id":"sample", "taskId":"verify", "person":"jr", "follower":"me", "text":"Send a sample rollout event", "asked":"2027-04-05", "check":"2027-04-08", "required":true}],
+  "replies":[{"source":"printer", "text":"Give the warehouse team a recommendation on direct printing."}]
+}

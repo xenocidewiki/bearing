@@ -1,0 +1,76 @@
+#workarea {
+  @apply relative isolate grid min-h-0 min-w-0;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+#workarea[data-dock=beside] { grid-template-columns: minmax(0,1fr) 6px var(--reference-size); }
+#workarea[data-dock=below] { grid-template-rows: minmax(0,1fr) 6px var(--reference-size); }
+#workarea[data-dock=solo] #canvas, #surface:has(#workarea[data-dock=solo]) #lens { display: none; }
+#comparison { @apply min-h-0 min-w-0 bg-sheet; overflow-wrap: anywhere; }
+#comparison:not([hidden]) { @apply flex flex-col; container: reference / inline-size; }
+#splitter {
+  @apply relative z-[3] touch-none bg-canvas;
+  cursor: col-resize;
+  outline-offset: -1px;
+  border-inline-end: 1px solid var(--edge);
+}
+#splitter::before, #splitter::after { content: ''; position: absolute; }
+#splitter::before { inset: 0 -3px; }
+#splitter::after { inset: calc(50% - 28px) 2px; background: var(--control); }
+#splitter:hover, #splitter:focus-visible { background: var(--hot); }
+#splitter:hover::after { background: var(--accent); }
+#workarea[data-dock=below] #splitter { cursor: row-resize; border: 0; border-bottom: 1px solid var(--edge); }
+#workarea[data-dock=below] #splitter::after { inset: 2px calc(50% - 28px); }
+#workarea[data-dock=below] #splitter::before { inset: -3px 0; }
+.ref-head, .ref-commands { @apply shrink-0 border-b border-edge text-[13px] text-quiet; }
+.ref-head { @apply min-h-10 cursor-grab touch-none select-none; }
+.ref-head:active { @apply cursor-grabbing; }
+.ref-head strong { @apply text-[14px] text-ink; }
+.ref-head button, .ref-commands button { @apply rounded-sm px-1.5 py-1 text-center; }
+.ref-head [aria-pressed] { @apply self-stretch rounded-none; }
+.ref-head [aria-pressed=true] { @apply text-accent; box-shadow: inset 0 -2px var(--accent); }
+.ref-commands [aria-pressed=true] { @apply text-accent; background: var(--hot); }
+.ref-head button:hover, .ref-commands button:enabled:hover { @apply bg-raised text-ink; }
+.ref-head [data-ref=layout] { @apply ml-auto; }
+.ref-head [data-ref=close] { @apply min-w-7 text-[19px] leading-none; }
+#workarea[data-dock=solo] [data-ref=close] { @apply ml-auto text-[13px] leading-snug text-accent; }
+.ref-grip { @apply grid h-7 w-5 place-items-center text-dim; }
+.ref-grip i { @apply grid h-[9px] w-3.5 items-center border-y border-current; }
+.ref-grip i::after { content: ''; @apply border-t border-current; }
+#workarea[data-narrow] [data-place=beside], #workarea[data-narrow] .ref-grip { display: none; }
+#workarea[data-narrow] .ref-head { cursor: default; }
+.ref-content { scrollbar-width: thin; scroll-padding: 6px; }
+.ref-plan h3 { @apply border-b border-edge pb-2 text-[14px] font-medium; }
+.ref-line + .ref-line { @apply border-t border-line; }
+.ref-line button, .kept-title button { @apply min-h-[24px] text-left; }
+@media (pointer: coarse), (max-width: 640px) {
+  .ref-line button, .kept-title button { @apply min-h-9; }
+}
+.ref-line button:hover, .kept-title button:hover, .ref-summary button:hover { @apply text-accent underline underline-offset-4; }
+.ref-line .ref-next { @apply line-clamp-3 text-[14px] text-quiet; }
+.kept-record { max-width: 1000px; }
+.kept-record dl { @apply m-0 border-t border-line pt-3; grid-template-columns: auto minmax(0,1fr); }
+.kept-record dt { @apply text-quiet; }
+.kept-record dd { @apply m-0; }
+.kept-title button { font: inherit; }
+.kept-note { @apply max-w-[72ch] border-t border-line pt-3 leading-relaxed; }
+.kept-note:not(:has(p)) { display: none; }
+@container reference (min-width: 620px) {
+  .ref-week, .kept-record { grid-template-columns: minmax(224px,28%) minmax(0,1fr); @apply gap-x-6; }
+  .ref-week { max-width: 1080px; }
+  .ref-summary { @apply border-r border-edge pr-5; }
+  .kept-title { grid-column: 1 / -1; }
+  .kept-note { @apply border-l border-line pl-6; }
+}
+@container reference (max-width: 315px) {
+  .ref-content { @apply p-3; }
+  .ref-grip { @apply w-3; }
+  .ref-head button { @apply px-1; }
+}
+#workarea[data-drop=beside]::after, #workarea[data-drop=below]::after {
+  @apply pointer-events-none absolute z-10 grid place-items-center text-[13px] text-accent;
+  background: color-mix(in srgb,var(--accent) 10%,transparent);
+  outline: 1px dashed currentColor;
+}
+#workarea[data-drop=beside]::after { content: 'Beside'; inset: 5px 5px 5px auto; width: 32%; }
+#workarea[data-drop=below]::after { content: 'Below'; inset: auto 5px 5px 5px; height: 36%; }
+@media (max-width: 700px) { .ref-commands, .ref-grip, .ref-head [data-ref=layout] { display: none; } }

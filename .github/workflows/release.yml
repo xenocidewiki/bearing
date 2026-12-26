@@ -1,0 +1,95 @@
+name: Publish approved release
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Confirm the approved immutable release tag, e.g. v1.2.3'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the exact published release, not a branch, draft or prerelease
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME == "$CONFIRM" ]]
+          [[ $CONFIRM =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/releases/tags/$CONFIRM" | jq -e --arg tag "$CONFIRM" '
+            .tag_name == $tag and .immutable == true and .published_at != null
+            and .draft == false and .prerelease == false'
+          [[ $(gh api "$repo/commits/tags/$CONFIRM" --jq .sha) == "$GITHUB_SHA" ]]
+
+  verify:
+    needs: release
+    uses: ./.github/workflows/ci.yml
+    with:
+      export-image: true
+
+  publish:
+    needs: verify
+    environment: ghcr
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Require opt-in in the protected ghcr environment
+        env:
+          ENABLED: ${{ vars.GHCR_PUBLISH_ENABLED }}
+        run: test "$ENABLED" = true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bearing-${{ github.run_attempt }}
+          path: ${{ runner.temp }}
+          digest-mismatch: error
+      - name: Publish the tested image without running the project or rebuilding
+        shell: bash
+        env:
+          IMAGE_ID: ${{ needs.verify.outputs.image }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $IMAGE_ID =~ ^sha256:[a-f0-9]{64}$ ]]
+          repo=${GITHUB_REPOSITORY,,}
+          ref="ghcr.io/$repo:$GITHUB_REF_NAME"
+          docker image load --input "$RUNNER_TEMP/bearing.tar"
+          docker image tag "$IMAGE_ID" "$ref"
+
+          # Only an authenticated registry 404 means the tag is available.
+          # Keep credentials out of command lines, workflow outputs and logs.
+          access=$(printf 'user = "%s:%s"\n' "$GITHUB_ACTOR" "$GH_TOKEN" |
+            curl -qfsS --config - --get https://ghcr.io/token --data-urlencode service=ghcr.io \
+              --data-urlencode "scope=repository:$repo:pull,push" | jq -er '.token | select(length > 0)')
+          status=$(printf 'Authorization: Bearer %s\n' "$access" |
+            curl -qsS --header @- --output /dev/null --write-out '%{http_code}' \
+              --header 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+              "https://ghcr.io/v2/$repo/manifests/$GITHUB_REF_NAME")
+          if [[ $status != 404 ]]; then
+            echo "Refusing to replace $ref or publish without a conclusive lookup (HTTP $status)" >&2
+            exit 1
+          fi
+
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          digest=$(docker push "$ref" | tee /dev/stderr | sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p')
+          [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+          printf 'Published `%s` from `%s`\n\nPin `ghcr.io/%s@%s`\n' \
+            "$ref" "$GITHUB_SHA" "$repo" "$digest" >> "$GITHUB_STEP_SUMMARY"

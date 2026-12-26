@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en" data-world="road">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0b111d" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Bearing / Middle-earth</title>
+    <link rel="stylesheet" href="bearing.css" />
+    <script defer src="bearing.js"></script>
+  </head>
+  <body>
+    <button id="skipNav">Skip to main content</button>
+    <header class="mast">
+      <button id="toggleSections" aria-expanded="true" aria-controls="sections">
+        <i aria-hidden="true"></i>Menu<kbd>[</kbd>
+      </button>
+      <button id="app-mark" type="button" data-switch-app>Bearing</button>
+      <button class="day-link" data-do="mode">
+        <span id="dayName">Sample day</span><i data-icon="down"></i>
+      </button>
+      <div id="dutyKeys">
+        <button id="pickUp" title="Park work for a SOC request">SOC item<kbd></kbd></button>
+        <button id="declare" title="Park work for an incident">Incident<kbd></kbd></button>
+        <button id="cover" title="SOC coverage: available alongside work. This does not start a response." aria-pressed="false">
+          <span id="coverLabel" aria-live="polite">SOC cover</span><kbd></kbd>
+        </button>
+      </div>
+      <div class="mast-tools">
+        <button data-do="capture" aria-label="Capture to inbox" title="Capture (Alt+I while writing)">
+          <i data-icon="plus"></i><span>Capture</span><kbd>C</kbd>
+        </button>
+        <button
+          class="terminal"
+          data-do="commands"
+          aria-label="Search commands and shortcuts"
+          aria-expanded="false"
+          aria-controls="commands"
+          title="Commands (?)"
+        >
+          <i aria-hidden="true">&gt;_</i><span>Commands</span><kbd>?</kbd>
+        </button>
+      </div>
+    </header>
+    <div id="pickupPrompt" hidden>
+      <span>Recent SOC self-claim reported</span>
+      <button type="button" id="pickupHandle">Handle as SOC</button>
+      <button type="button" id="pickupDismiss">Dismiss</button>
+      <button type="button" id="pickupMute" title="Disconnect pickup cues for this tab">Mute cues</button>
+    </div>
+    <div id="queuedReference" hidden>
+      <span role="status">Roadmap link waiting · finish your current edit first</span>
+      <button type="button" id="openReference">Open request</button><button type="button" id="skipReference">Dismiss</button>
+    </div>
+    <div id="focusStatus" hidden>
+      <span id="focusOwner"></span><span id="focusTime"></span>
+      <button type="button" data-do="pauseFocus">Pause focus</button>
+    </div>
+    <noscript>Bearing needs JavaScript for the local clock and the editable workspace.</noscript>
+    <form id="quick" hidden autocomplete="off" aria-label="Quick capture">
+      <label for="thought">&gt; Inbox</label
+      ><input id="thought" maxlength="240" aria-describedby="captureScope" placeholder="A task or idea…" required />
+      <button type="submit" class="primary" aria-label="Save to inbox">Save <kbd>Enter</kbd></button>
+      <small id="captureScope" role="status"></small>
+      <button type="button" data-do="cancelCapture" aria-label="Discard capture">Discard</button>
+    </form>
+    <form id="commands" role="search" aria-label="Commands" hidden autocomplete="off">
+      <div class="cmdline">
+        <i aria-hidden="true">&gt;</i>
+        <input id="query" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="matches"
+          aria-label="Find an action or project" placeholder="Find a command" />
+        <button id="closeCommands" type="button" aria-label="Close commands">Esc · Close</button>
+      </div>
+      <div id="matches" role="listbox" aria-label="Matching commands" tabindex="0"></div>
+    </form>
+    <dialog id="sectionDrawer" aria-label="Navigation">
+      <div class="drawer-heading">Menu <button id="closeSections" aria-label="Close navigation">Close ×</button></div>
+    </dialog>
+    <div class="layout">
+      <nav id="sections" aria-label="Workspace">
+        <div class="destinations">
+          <h2>Today</h2>
+          <button data-do="desk" data-section="desk" aria-current="page">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18V14H2ZM10 14V17M6 17H14"/></svg>Desk
+          </button>
+          <button data-do="priorities" data-section="priorities">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 18V3Q7 1 11 3T17 3V11Q14 13 11 11T4 11"/></svg>Main work<kbd>!</kbd>
+          </button>
+          <button data-do="plan" data-section="plan">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M6 2V6M14 2V6M2 9H18M6 13H9"/></svg>Day plan<kbd>G</kbd>
+          </button>
+          <button data-do="upcoming" data-section="upcoming">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5V10L14 12"/></svg>Upcoming<kbd>Shift+U</kbd>
+          </button>
+          <button data-do="inbox" data-section="inbox" id="inbox">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11L5 4H15L18 11V16H2ZM2 11H7L8 13H12L13 11H18"/></svg>Inbox<span id="count"></span><kbd>I</kbd>
+          </button>
+          <button data-do="close" data-section="review">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2A8 8 0 1 0 18 12A8 8 0 0 1 10 2Z"/></svg><span id="reviewLabel">Wrap up</span><kbd>W</kbd>
+          </button>
+          <h2>All work</h2>
+          <button data-do="projects" data-section="work">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H8L10 6H18V16H2ZM2 9H18"/></svg>Projects<kbd>P</kbd>
+          </button>
+          <button data-do="board" data-section="board">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18V17H2ZM7 3V13M13 3V10"/></svg>Task board<kbd>Shift+B</kbd>
+          </button>
+          <button data-do="atlas" data-section="atlas">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5L7 3L13 5L18 3V15L13 17L7 15L2 17ZM7 3V15M13 5V17"/></svg>Atlas<kbd>Shift+M</kbd>
+          </button>
+          <button type="button" data-switch-app>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16 9 4M7 16 14 4M12 16l3-5 3 5z"/></svg>Roadmap<kbd>Alt+/</kbd>
+          </button>
+          <button data-do="triage" data-section="triage" title="Eisenhower · Week, month, follow-ups and archive">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3H17V17H3ZM10 3V17M3 10H17M5 6L6 7L8 5"/></svg>Task review<span id="reviewCount"></span>
+          </button>
+          <button data-do="weekly" data-section="weekly">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2H16V18H4ZM7 7H13M7 11L9 13L13 9"/></svg>Weekly review<kbd>Shift+W</kbd>
+          </button>
+          <button data-do="settings" data-section="preferences">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6H5M9 6H18M2 14H11M15 14H18"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Preferences<kbd>,</kbd>
+          </button>
+        </div>
+        <div class="interrupt">
+          <h2>Park work for</h2>
+          <button id="railQueue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5H17M3 10H17M3 15H11"/></svg>SOC item<kbd></kbd></button>
+          <button id="railIncident"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 17L10 2L19 17ZM10 8V11M10 14V14.2"/></svg>Incident<kbd></kbd></button>
+        </div>
+      </nav>
+      <main>
+        <section id="workspace" aria-label="Current task">
+          <div id="writing">
+            <div class="breadcrumbs">
+              <button id="project" data-do="projects"></button
+              ><button id="back" hidden data-do="back"></button
+              ><button id="source" data-do="source" hidden>Source</button>
+              <button id="stepNumber" data-do="route" title="All project tasks (M)"></button>
+              <button id="mainWork" data-do="priorities" title="Choose and reorder today’s main work (!)">
+                <span id="mainLabel"></span><kbd>!</kbd>
+              </button>
+              <button id="seeEnding" data-do="large" hidden title="Expand ending (D)" aria-controls="game">
+                Watch ending <kbd>D</kbd>
+              </button>
+            </div>
+            <div id="receipt" hidden></div>
+            <div class="headline">
+              <h1 id="action" aria-live="polite" tabindex="-1"></h1>
+            </div>
+            <p id="purpose"></p>
+            <div id="scratch">
+              <label for="note" aria-label="Current task notes"><kbd>E</kbd><span>Read-only</span></label
+              ><textarea
+                id="note"
+                rows="1"
+                placeholder="Write a first line…"
+                aria-label="Current task notes"
+                spellcheck="true"
+              ></textarea>
+              <button data-do="widen" aria-label="Expand writing space" aria-expanded="false" aria-controls="note">Expand</button>
+            </div>
+            <div id="actions"></div>
+            <button id="reviewNow" data-do="triage" hidden></button>
+            <button id="personalNow" data-do="upcoming" hidden></button>
+            <div class="task-tools" id="taskTools">
+              <details id="taskContext" class="task-context">
+                <summary>
+                  <span class="update-heading">
+                    <i aria-hidden="true"></i><b>Task update</b>
+                    <time></time><span class="task-priority"></span><kbd>;</kbd>
+                  </span>
+                  <span class="update-facts">
+                    <span><span>Current state</span><strong id="taskCurrentPreview"></strong></span>
+                    <span><span>Next action</span><strong id="taskNextPreview"></strong></span>
+                    <span><span>Later</span><strong id="taskFollowPreview"></strong></span>
+                  </span>
+                </summary>
+                <div class="context-fields" role="group" aria-label="Task update">
+                  <label><b>Current state</b><textarea id="taskCurrent" rows="1" maxlength="640" placeholder="Where did you leave this task?"></textarea></label>
+                  <label><b>Next action</b><textarea id="taskNext" rows="1" maxlength="640" placeholder="What will you do next?"></textarea></label>
+                  <div class="follow-up" id="taskFollow"></div>
+                  <div class="update-actions">
+                    <label><b>Priority</b><select id="taskPriority">
+                      <option value="">Not set</option>
+                      <option value="high">High</option>
+                      <option value="normal">Normal</option>
+                      <option value="low">Low</option>
+                    </select></label>
+                    <button type="button" id="taskRoadmap" data-switch-app="step">See in Roadmap</button>
+                    <button type="button" id="clearTaskUpdate">Clear update</button>
+                  </div>
+                </div>
+              </details>
+              <details id="projectContext" class="task-context"></details>
+              <button data-do="editStep" id="editTask" title="Edit task (R)">Edit task<kbd>R</kbd></button>
+              <button class="desk-add" data-do="addStep" title="Add task to a project (A)">+ Add task<kbd>A</kbd></button>
+              <button id="previousTask" class="receipt-note" hidden>Previous task</button>
+            </div>
+          </div>
+          <section id="pomodoro" aria-label="Pomodoro timer">
+            <div class="instrument">
+              <div class="clock-readout">
+                <button
+                  data-do="pace"
+                  class="pace"
+                  aria-labelledby="phase round paceAction"
+                  title="Pomodoro settings (U)"
+                >
+                  <span id="phase"></span><span id="round"></span><i data-icon="settings"></i>
+                  <span id="paceAction" class="sr-only">Pomodoro settings</span>
+                </button>
+                <div id="digits">
+                  <pre id="clockArt" aria-hidden="true"></pre>
+                  <span id="remaining" role="timer"></span>
+                </div>
+              </div>
+              <div id="timerButtons"></div>
+              <small id="pauseAt" hidden></small>
+              <button id="bookedWork" data-do="booked" hidden></button>
+            </div>
+          </section>
+        </section>
+        <section id="time" aria-label="Time map">
+          <div id="viewport" tabindex="0" aria-label="Calendar journey. Drag or use arrows to explore.">
+            <canvas id="trail" aria-hidden="true"></canvas>
+            <div id="crossing">
+              <button id="here"><span id="localTime"></span><strong id="currentBlock"></strong></button>
+              <div id="eta"><strong id="timeLeft"></strong><span id="changeAt"></span></div>
+              <button id="there"><span id="nextTime"></span><strong id="nextBlock"></strong></button>
+            </div>
+            <div id="labels" hidden></div>
+            <div id="dayReader" hidden>
+              <button id="earlierBlock" aria-label="Previous calendar block">&lt;</button>
+              <button id="readBlock" aria-live="polite" aria-atomic="true">
+                <span id="readRange"></span>
+                <strong id="readName"></strong>
+              </button>
+              <button id="laterBlock" aria-label="Next calendar block">&gt;</button>
+            </div>
+            <span id="marker" hidden><span id="stamp"></span></span><span id="inspection" hidden></span>
+          </div>
+          <div class="timebar">
+            <div id="viewTools">
+              <button id="overview" data-do="overview" title="Toggle whole day (O)">
+                <span>Whole day</span><kbd>O</kbd>
+              </button>
+              <button data-do="previous" aria-label="30 minutes earlier" title="Earlier (H)">&lt;</button>
+              <button data-do="next" aria-label="30 minutes later" title="Later (L)">&gt;</button>
+              <button id="home" data-do="home" hidden>Now<kbd>0</kbd></button>
+            </div>
+            <button id="resumePoint" data-do="resumePoint" hidden>
+              <i aria-hidden="true">|&gt;</i><span></span>
+            </button>
+            <div id="timeText"></div>
+          </div>
+          <footer>
+            <button id="speed" data-do="speed"></button>
+            <button id="sync" data-do="calendar" hidden></button>
+            <button data-do="plan">Day plan <kbd>G</kbd></button>
+            <button data-do="close">Wrap up <kbd>W</kbd></button>
+          </footer>
+        </section>
+        <section id="game" aria-label="Project world" tabindex="-1">
+          <div class="worldbar">
+            <button id="worldPicker" type="button" title="Choose a world">
+              <i id="emblem" aria-hidden="true"></i><span id="worldTitle"></span><i data-icon="down"></i>
+            </button>
+            <div id="worldInfo">
+              <span id="status"></span><span id="worldProgress" role="status"></span>
+              <button id="replay" aria-label="Replay ending" hidden>Replay</button>
+            </div>
+            <div id="transport">
+              <button id="cartridge" data-do="cartridge" hidden title="Use your own local game data">
+                Load WAD
+              </button>
+              <input id="wad" type="file" accept=".wad" hidden aria-label="Open your own IWAD in this tab" />
+              <button
+                id="motion"
+                data-do="motion"
+                class="icon-only"
+                title="Pause animation (V)"
+                aria-label="Pause animation"
+              >
+                ||
+              </button>
+              <button
+                id="large"
+                data-do="large"
+                class="icon-only"
+                aria-label="Expand world"
+                title="Expand world (D)"
+              >
+                Expand
+              </button>
+            </div>
+          </div>
+          <div id="screen">
+            <div id="projection">
+              <canvas id="art" role="img" aria-describedby="sceneDescription worldProgress"
+                >The project journey, animated in ASCII.</canvas
+              >
+              <span id="sceneDescription" class="sr-only"></span>
+              <figure id="blocker" aria-hidden="true" hidden>
+                <figcaption id="blockerLine"></figcaption>
+              </figure>
+            </div>
+            <div id="checkpoint" role="status" hidden>
+              <i aria-hidden="true">. + *</i><strong></strong><span></span><i aria-hidden="true">* + .</i>
+            </div>
+          </div>
+          <div id="path">
+            <button id="onDeck"><i id="previewLabel"></i><span id="previewAction"></span></button>
+            <button class="destination" data-do="route" aria-labelledby="goal routeAction">
+              <i data-icon="flag"></i><span id="goal"></span><kbd>M</kbd>
+              <span id="routeAction" class="sr-only">Review project tasks</span>
+            </button>
+          </div>
+          <div id="watch" hidden></div>
+        </section>
+        <section id="recap" aria-labelledby="briefTitle" hidden>
+          <div id="briefDate"></div>
+          <h1 id="briefTitle" tabindex="-1">Day complete.</h1>
+          <div id="briefResults"></div>
+          <div class="answers" id="briefAnswers"></div>
+          <div class="form-actions">
+            <button data-do="close">Review brief <kbd>W</kbd></button>
+            <button data-do="return" class="soft">Reopen day <kbd>Space</kbd></button>
+          </div>
+        </section>
+      </main>
+      <div id="dock" role="complementary" aria-labelledby="panelTitle" hidden>
+        <section id="panel"></section>
+      </div>
+    </div>
+    <div id="worldChoice" popover="auto" role="listbox" aria-label="Choose a world for today"></div>
+    <div id="notice" role="status"></div>
+    <section id="response" hidden aria-labelledby="callTitle">
+      <div class="response-body">
+        <div class="response-heading">
+          <h1 id="callTitle" tabindex="-1"></h1>
+          <div class="pickup-actions" role="group" aria-label="Park for another response">
+            <button data-interrupt="queue">SOC item</button>
+            <button data-interrupt="incident">Incident</button>
+          </div>
+        </div>
+        <div class="resume-column">
+          <p id="openEdit" hidden></p>
+          <div id="savePoint">
+            <pre id="dutyMark" aria-hidden="true">
+    +    .
+ .  |&gt;
+   _|_   *
+.-'[@]'--..</pre
+            >
+            <div>
+              <div class="kicker">Save point<span id="parkedAt"></span></div>
+              <h2 id="parkedTitle"></h2>
+              <p id="parkedStep"></p>
+            </div>
+          </div>
+          <div id="liveDuty">
+            <p id="responseTime"></p>
+            <p id="responsePause"></p>
+            <p id="dutyClock"></p>
+            <div class="form-actions">
+              <button id="returnWork" class="primary">
+                <span id="returnLabel"></span> <kbd>Space</kbd> <span data-chord></span>
+              </button>
+              <button id="escalate">Escalate to incident <span data-chord></span></button>
+            </div>
+            <small>Time goes to Wrap up for review. No case details needed.</small>
+          </div>
+          <div id="regroup" hidden>
+            <p class="thread-line" id="parkedUpdate" hidden>
+              <small>Last update</small><span><time></time><span class="task-priority"></span></span>
+            </p>
+            <p class="thread-line"><small>Task state</small><span id="parkedCurrent"></span></p>
+            <p class="thread-line"><small>On hold</small><span id="parkedHold"></span></p>
+            <p class="thread-line"><small id="nextCue"></small><span id="parkedNext"></span></p>
+            <p class="thread-line"><small>Later</small><span id="parkedFollow"></span></p>
+            <p class="thread-line" id="parkedNote">
+              <small>Draft</small>
+              <span
+                ><span id="beforeCaret"></span><mark id="atCaret"></mark><span id="afterCaret"></span
+              ></span>
+            </p>
+            <p class="thread-line"><small>Project state</small><span id="parkedNow"></span></p>
+            <div id="planCue">
+              <p id="priority" aria-live="polite"></p>
+              <p id="scheduledStep"></p>
+              <small id="horizon"></small>
+            </div>
+            <div class="form-actions">
+              <button id="restoreWork" class="primary">
+                <span id="restoreLabel">Return to parked work</span> <kbd>Space</kbd
+                ><kbd id="alsoWrite" hidden>E</kbd>
+              </button>
+              <button id="writeParked" class="soft">Continue writing <kbd>E</kbd></button>
+              <button id="findOther" class="soft">Switch or reorder ↓</button>
+              <span id="scheduledAction"></span>
+            </div>
+            <small id="returnTimer"></small>
+            <div class="form-actions" id="replanActions">
+              <button id="replanDay">Day plan <kbd>G</kbd></button>
+              <button id="otherWork">Browse projects <kbd>P</kbd></button>
+            </div>
+            <details id="restOfDay">
+              <summary>Remaining calendar</summary>
+              <ol id="remainingPlan"></ol>
+            </details>
+          </div>
+          <button id="dutySpeed" hidden></button>
+        </div>
+        <section class="priorities" id="responseWork" aria-label="Choose and reorder work"></section>
+      </div>
+    </section>
+    <dialog id="retreat" aria-labelledby="breakTitle" aria-describedby="place">
+      <div id="haven">
+        <div id="breakPicture">
+          <canvas id="refuge" role="img"></canvas>
+          <canvas id="wave" aria-hidden="true" hidden></canvas>
+        </div>
+        <div id="bonfire">
+          <div id="place"></div>
+          <h2 id="breakTitle" tabindex="-1" autofocus>Take a break</h2>
+          <pre id="restDigits" aria-hidden="true"></pre>
+          <span id="restTime" class="sr-only" role="timer"></span>
+          <p id="appointment"></p>
+          <div id="breakControls">
+            <button id="extend" title="Extend the current break">+1 min <kbd>+</kbd></button>
+            <button id="leaveRest" aria-describedby="afterRest">End break <kbd>Esc</kbd></button>
+            <span id="afterRest" class="sr-only">Return to work without restarting focus.</span>
+            <button id="restMotion"><span id="restMotionLabel"></span> <kbd>V</kbd></button>
+            <div class="pickup-actions" role="group" aria-label="End break and respond">
+              <button data-interrupt="queue">SOC item</button>
+              <button data-interrupt="incident">Incident</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

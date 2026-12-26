@@ -1,0 +1,125 @@
+.wk {
+  grid-template: 'plan replies' auto 'plan checks' 1fr / minmax(0,1fr) clamp(316px,32cqi,420px);
+  gap: 0 clamp(18px,2.25cqi,36px);
+  max-width: 1480px;
+  padding-inline: var(--gutter);
+  overflow-wrap: anywhere;
+}
+.wk-plan { container: plan / inline-size; grid-area: plan; }
+.wk > .wk-replies { grid-area: replies; @apply pb-4; }
+.wk-chases { grid-area: checks; }
+.wk > .wk-replies, .wk-chases {
+  @apply min-w-0 self-start border-l border-line pl-5;
+}
+.wk h2 { @apply text-[17px] font-semibold; }
+.wk-head { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1; }
+.wk-head h3 { @apply min-w-0 flex-[1_1_240px] text-[15px] font-medium; }
+.wk-roster { @apply border-b border-edge; }
+.wk :is(button, input, select) { @apply min-w-0 max-w-full; }
+.wk-note, .wk-destination, .wk-missing { @apply text-[13px] text-quiet; }
+.wk :is(.wk-project,.wk-question,.wk-title,[data-week-add]:not(.subtle)):hover,
+.wk :is(.wk-facts,.wk-tools) button:enabled:hover { @apply text-accent underline underline-offset-4; }
+
+/* The entire outcome receives drops, including its heading and empty state. */
+.wk-section { @apply py-4; }
+.wk-section + .wk-section, .wk-standalone { @apply border-t border-line; }
+.wk-extra { @apply border-t border-edge; }
+.wk [data-week-zone] { @apply -mx-1.5 px-1.5; }
+.wk .wk-project,.wk-facts button { @apply min-h-[24px] min-w-[24px]; }
+.wk .wk-title { font: inherit; }
+.wk-title span { @apply ml-1 inline-block whitespace-nowrap; }
+.wk-rows { @apply mt-2 list-none rounded-sm bg-sheet p-0; }
+.wk-rows li + li { @apply border-t border-line; }
+.wk-block {
+  grid-template: 'task tools' auto 'facts facts' auto / minmax(0,1fr) auto;
+  @apply gap-x-3 gap-y-1 py-2 pr-2 pl-4;
+}
+.wk-block::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 15px;
+  width: 7px;
+  height: 12px;
+  background: radial-gradient(circle, var(--dim) 1px, transparent 1.1px) 0 0 / 4px 4px;
+}
+.wk-block:is(:hover,:focus-within) { @apply bg-pane; }
+.wk-block[data-dragging] { opacity: .42; }
+.wk-block .wk-subject { grid-area: task; @apply content-start pt-1; }
+.wk-subject::after { content: ''; @apply absolute inset-0; }
+.wk-facts { grid-area: facts; }
+.wk-tools { grid-area: tools; @apply self-start; }
+.wk .wk-tools button, .wk-facts button { @apply relative; }
+.wk .wk-tools :is([data-week-rank],[data-week-move],[data-week-remove]) {
+  @apply inline-flex min-w-7 items-center justify-center rounded-sm;
+}
+.wk .wk-tools button:enabled:is(:hover,:focus-visible,[aria-expanded=true]) { @apply bg-raised text-accent no-underline; }
+.wk .wk-tools [data-week-remove] { @apply text-[18px]; }
+.wk .wk-tools [data-week-remove]:enabled:hover { color: var(--danger); }
+.wk .wk-tools [data-week-rank]:disabled { @apply opacity-50; }
+.wk .wk-tools [data-week-move]:not(:has(svg)) { @apply px-2 text-accent; }
+.wk-block[data-status=done] .wk-task-title { @apply text-quiet line-through; }
+.wk-extra .wk-rows { @apply bg-transparent; }
+.wk-extra .wk-task-title { @apply font-medium; }
+@media (hover:hover) and (pointer:fine) {
+  .wk-block:not(:hover,:focus-within,:has([aria-expanded=true])) :is([data-week-rank],[data-week-remove]),
+  .wk-title:not(:hover,:focus) span { opacity: 0; }
+}
+
+/* Keep the proposed action and its effect side by side when room permits. */
+.wk-editor { @apply mt-2 grid gap-3 rounded-sm border border-edge bg-sheet p-3; }
+.wk-chooser { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); @apply gap-4; }
+.wk-editor :is(input:not([type=radio],[type=checkbox]), select) { @apply w-full min-w-0 text-[14px]; }
+.wk-entry, .wk-controls, .wk-hit-title, .wk-modes { @apply flex flex-wrap items-center gap-x-3 gap-y-1; }
+.wk-entry { @apply flex-nowrap gap-2; }
+.wk-controls, .wk-entry button, .wk-modes button { @apply text-[13px]; }
+.wk-entry button { @apply flex-none text-quiet; }
+.wk-inputs, .wk-decision { @apply min-w-0; }
+.wk-modes, .wk-hit-title { @apply justify-between; }
+.wk-modes, .wk-label { @apply mb-1.5 font-medium; }
+.wk-modes button { @apply font-normal; }
+.wk-destination { @apply mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2; }
+.wk-decision { @apply border-l border-edge pl-4; }
+.wk-editor p { @apply my-1; }
+.wk-effect { @apply mt-2 text-[13px]; }
+.wk-preview > .wk-effect:first-child { @apply mt-0; }
+.wk-projection { @apply mt-2 mb-1 text-[14px] text-accent tabular-nums; }
+.wk-missing { @apply grid gap-0.5; }
+.wk-decision .wk-controls { @apply mt-3; }
+.wk-hits, .wk-places { @apply overflow-auto overscroll-contain; scroll-padding: 3px; }
+.wk-hits { max-height: clamp(132px,27dvh,220px); @apply mt-1.5; }
+.wk-places { max-height: min(240px,32dvh); }
+.wk-hits label:has(:focus) { outline: 1px solid var(--accent); outline-offset: -1px; }
+.wk-hits label, .wk-places label, .wk-keep { @apply grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-start gap-2 p-1.5; }
+.wk-keep { @apply mt-2; }
+.wk-editor label:has(:disabled) { @apply cursor-default text-quiet; }
+.wk-editor label:hover:has(input:enabled) { @apply bg-raised; }
+.wk-editor label:has(input:checked), .wk-editor label:hover:has(input:checked) { background: var(--hot); }
+.wk-editor :is(input[type=radio], input[type=checkbox]) { @apply my-0.5 size-4 min-h-0; }
+.wk-hit-title { @apply items-baseline gap-x-2 gap-y-0; }
+.wk-prior { @apply block text-[13px] text-accent; }
+
+@container canvas (max-width: 900px) {
+  .wk { grid-template: 'replies' auto 'plan' auto 'checks' auto / minmax(0,1fr); }
+  .wk > .wk-replies, .wk-chases { @apply border-l-0 pl-0; }
+  .wk > .wk-replies:not(:has([data-reply])) { @apply flex flex-wrap items-center justify-between gap-x-2 pb-2; }
+  .wk > .wk-replies:not(:has([data-reply])) .follow-head { @apply border-b-0 pb-0; }
+  .wk-chases { @apply border-t border-edge pt-3; }
+}
+@container plan (max-width: 600px) {
+  .wk-chooser { @apply grid-cols-1 gap-2; }
+  .wk-decision { @apply border-t border-l-0 border-edge pt-2 pl-0; }
+  .wk-hits { max-height: 160px; }
+  .wk-block { grid-template: 'task task' auto 'facts tools' auto / minmax(0,1fr) auto; }
+}
+@container plan (max-width: 430px) {
+  .wk-head h3 { flex-basis: 170px; }
+  .wk-intent .wk-destination { @apply grid-cols-1; }
+  .wk-block { grid-template: 'task' auto 'facts' auto 'tools' auto / minmax(0,1fr); }
+  .wk-tools { @apply justify-start; }
+  .wk-tools [data-week-move] { @apply ml-auto; }
+}
+@media (pointer:coarse),(max-width:640px) {
+  .wk :is(button,summary,select,input:not([type=radio],[type=checkbox])) { @apply min-h-[36px]; }
+  .wk .wk-tools :is([data-week-rank],[data-week-move],[data-week-remove]) { @apply min-w-9; }
+}

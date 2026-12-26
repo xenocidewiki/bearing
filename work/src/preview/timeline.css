@@ -1,0 +1,311 @@
+.tl { container-type: inline-size; padding: 0 var(--gutter) 16px; }
+.tl-view {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --spine: clamp(158px, 16cqi, 212px);
+  --hit: 28px;
+  --axis-height: calc(var(--hit) + 24px);
+}
+.tl-year { --axis-height: calc(2 * var(--hit)); }
+.tl :is(button, summary), .tl-toolbar button { min-height: var(--hit); }
+.tl-view > .tl-toolbar { padding-bottom: 9px; }
+.tl-toolbar [role=group] { @apply flex items-center whitespace-nowrap; }
+.tl-toolbar button { @apply rounded-sm px-2.5 text-center font-medium text-quiet; }
+.tl-toolbar button:enabled:hover, .tl-fold:hover, .tl-axis button:hover { @apply bg-raised text-accent; }
+.tl-toolbar button[aria-pressed=true] { @apply cursor-default text-accent; }
+.tl-toolbar .tl-scales button[aria-pressed=true] { @apply bg-raised text-ink; box-shadow: 0 0 0 1px var(--edge); }
+.tl-quarters button, .tl-months button { min-width: max(39px, var(--hit)); }
+.tl-toolbar :is(.tl-quarters, .tl-months) button[aria-pressed=true] { background: var(--hot); }
+.tl-toolbar .tl-step, .tl-fold { @apply grid place-items-center text-quiet; min-width: var(--hit); }
+.tl-fold i, .tl-step i, .tl-band summary::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateX(-1px) rotate(45deg);
+}
+.tl-step:first-child i { transform: translateX(2px) rotate(-135deg); }
+.tl-fold[aria-expanded=true] i, .tl-band[open] summary::before { transform: translateY(-2px) rotate(135deg); }
+.tl-step:disabled { opacity: .45; }
+.tl-toolbar .tl-jump button { min-width: var(--hit); padding-inline: 6px; }
+.tl-toolbar [data-tl-layout] { padding-inline: 7px; }
+.tl [data-tl-layout=map] { display: none; }
+.tl-totals b { @apply font-medium text-ink; }
+
+/* The pinned group spine and ruler share an exact, day-weighted grid. */
+.tl-pan, .tl-axis-pan {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline-start: var(--spine);
+}
+.tl-axis-pan { position: sticky; top: var(--filter-height, 0px); z-index: 4; scrollbar-width: none; box-shadow: 0 1px var(--edge); }
+.tl-pan { border-bottom: 1px solid var(--edge); }
+.tl-pan :focus-visible, .tl-axis :focus-visible { outline-offset: -2px; }
+.tl-lane :focus { scroll-margin-top: var(--axis-height); }
+.tl-canvas, .tl-scale { min-width: calc(var(--spine) + 684px); }
+.tl-scale, .tl-lane { display: grid; grid-template-columns: var(--spine) minmax(0, 1fr); }
+.tl-lane + .tl-lane, .tl-scale { border-top: 1px solid var(--edge); }
+.tl-heading, .tl-corner { @apply sticky left-0 z-2 bg-sheet; border-right: 1px solid var(--edge); }
+.tl-caption {
+  position: sticky;
+  top: calc(var(--filter-height, 0px) + var(--axis-height));
+  display: grid;
+  grid-template-columns: var(--hit) minmax(0, 1fr);
+  align-items: center;
+  padding: 6px 10px 8px 2px;
+}
+.tl-heading .link, .tl-heading strong { @apply text-[15px] font-semibold leading-snug text-ink no-underline; }
+.tl-heading .link:hover { @apply text-accent underline underline-offset-4; }
+.tl-count { grid-column: 2; }
+.tl-corner { @apply grid content-center gap-0.5; }
+.tl-retime, .tl-view:has([data-dragging]) .tl-corner span:not(.tl-retime) { display: none; }
+.tl-view:has([data-dragging]) .tl-retime { @apply block text-accent; }
+.tl-axis, .tl-guides, .tl-buckets { display: grid; grid-template-columns: var(--ticks); }
+.tl-axis button { @apply rounded-none text-center text-[14px] font-semibold; }
+.tl-axis button:is(:hover, :focus-visible) { @apply underline underline-offset-4; }
+.tl-axis [data-go=quarter] { @apply text-[13px] font-medium text-quiet; grid-column: span 3; border-bottom: 1px solid var(--line); }
+.tl-axis [data-go=quarter] + [data-go=quarter], .tl-quarter .tl-axis [data-tick] + [data-tick], .tl-quarter .tl-guides > i + i { border-left: 1px solid var(--edge); }
+.tl-year .tl-axis [data-tick] { @apply font-medium; }
+.tl-year .tl-axis [data-tick] span + span { display: none; }
+.tl-year .tl-axis [data-tick] + [data-tick], .tl-year .tl-guides > i + i { border-left: 1px solid var(--line); }
+.tl-year .tl-axis [data-tick]:nth-child(3n + 8), .tl-year .tl-guides > i:nth-child(3n + 4) { border-color: var(--edge); }
+.tl-month .tl-axis [data-tick] { @apply grid content-center gap-0.5 text-center text-[13px] font-medium; min-height: var(--axis-height); }
+.tl-month .tl-axis [data-tick] span { @apply text-[12px] text-quiet; }
+.tl-month .tl-axis .tl-monday span { color: var(--accent); }
+.tl-month .tl-monday:not(:first-child) { border-left: 1px solid var(--edge); }
+.tl-month .tl-weekend { background: color-mix(in srgb, var(--quiet) 6%, transparent); color: var(--quiet); }
+.tl-ruler { grid-column: 1 / -1; height: 24px; }
+.tl-ruler i {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  font: 450 12px/1.25 var(--mono);
+  color: var(--quiet);
+  text-indent: -.5ch;
+}
+.tl-ruler i:empty { height: 4px; border-left: 1px solid var(--edge); }
+.tl-ruler i:not(:empty)::after { content: ''; position: absolute; bottom: 0; left: 0; height: 7px; border-left: 1px solid var(--control); }
+.tl-ruler i:first-child { text-indent: 2px; }
+.tl-ruler i:last-child { text-indent: -1.65ch; }
+.tl-guides div i { position: absolute; height: 100%; border-left: 1px solid var(--line); }
+.tl-buckets { position: relative; }
+.tl-buckets > div { @apply flex min-w-0 flex-col gap-1.5 p-2; }
+.tl-buckets > div > :is(.tl-task, .tl-with-week) { width: 100%; }
+.tl-buckets > div + div { border-left: 1px solid var(--edge); }
+.tl-dated + .tl-buckets { border-top: 1px dashed var(--edge); }
+
+/* Broad work stays in its month, never at an arbitrary point on the day grid. */
+.tl-task, .tl-with-week {
+  @apply flex w-fit max-w-full flex-wrap items-center rounded-[4px];
+  background: var(--pane);
+}
+.tl-task { @apply gap-x-2.5 gap-y-0.5 px-2.5 py-1.5 text-[13px] leading-snug text-quiet; }
+.tl-subject { @apply flex min-w-0 items-start gap-1.5; }
+.tl-subject .status-mark { margin-top: 4px; }
+.tl-task .tl-name { min-width: 0; }
+.tl-task:is(:hover, :focus-visible), .tl-with-week:has(:hover, :focus-visible) { @apply bg-raised; }
+.tl-task:active { cursor: grabbing; }
+.tl-task[data-dragging], .tl-with-week:has([data-dragging]) .tl-week { opacity: .45; }
+#canvas .tl-task[data-linked] { box-shadow: inset 2px 0 var(--control); }
+#canvas .tl-task[data-origin] { box-shadow: inset 2px 0 var(--accent); }
+.tl-with-week .tl-task { flex: 1 1 auto; background: transparent; }
+.tl-week { @apply mx-1 px-1.5 underline underline-offset-4; text-decoration-color: var(--control); }
+.tl-week:hover { text-decoration-color: currentColor; }
+.tl-task .tl-conflict, .tl-band summary .tl-conflict, .tl-late .tl-due-link { color: var(--spark); }
+.tl-band[open] summary .tl-conflict { display: none; }
+.tl-target:not(:has(.tl-due)) .tl-when { @apply sr-only; }
+
+/* A scaled mark and its unscaled label form a single draggable button. The
+   title takes the roomier side, or stacks below a long or two-part mark. */
+.tl-span { position: relative; }
+.tl-span + .tl-span { margin-top: 3px; }
+.tl-span > :is(.tl-task, .tl-with-week, .tl-due-link) {
+  margin-left: calc(100% - var(--right));
+  max-width: min(var(--right), 93cqi, 560px);
+}
+.tl-end > :is(.tl-task, .tl-with-week, .tl-due-link) {
+  margin-left: auto;
+  margin-right: calc(100% - var(--left));
+  max-width: min(var(--left), 93cqi, 560px);
+}
+.tl-stack { padding-top: 17px; }
+.tl-stack > :is(.tl-task, .tl-with-week) { margin-left: var(--left); max-width: min(50%, 93cqi, 560px); }
+.tl-stack.tl-end > :is(.tl-task, .tl-with-week) { margin-left: auto; margin-right: var(--right); }
+.tl-span > :is(.tl-task, .tl-with-week, .tl-due-link) { background: var(--bg); }
+.tl-span > :is(.tl-task, .tl-with-week, .tl-due-link):is(:hover, :focus-within) { background: var(--raised); }
+.tl-span :is(.tl-task, .tl-due-link) { overflow: visible; }
+.tl-due-link { @apply block w-fit rounded-sm px-2.5 text-[13px] font-medium text-quiet; }
+.tl-due-link:hover { @apply underline underline-offset-4; }
+.tl-mark {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  top: 50%;
+  transform: translateY(-50%);
+  height: var(--hit);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  color: var(--accent);
+}
+.tl-stack .tl-mark { top: 10px; }
+.tl-window {
+  @apply text-[13px] font-medium text-ink;
+  background: linear-gradient(to right, transparent, var(--hot) 14% 86%, transparent);
+}
+.tl-window[data-loose] { background: linear-gradient(to right, transparent, var(--raised) 12% 88%, transparent); }
+.tl-task:is(:hover, :focus-visible) .tl-window { color: var(--accent); }
+.tl-mark.tl-pin::after, .tl-due-link .tl-mark::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+  border: 2px solid var(--quiet);
+  transform: rotate(45deg);
+}
+.tl-task:has(.tl-conflict) .tl-pin::after, .tl-late .tl-mark::after { border-color: var(--spark); background: var(--spark); }
+.tl-task :is(.tl-pin, .tl-due) { cursor: pointer; }
+.tl-line { position: relative; width: 100%; height: 3px; background: currentColor; }
+.tl-line::before, .tl-line::after { content: ''; position: absolute; top: -5px; height: 13px; width: 2px; background: inherit; }
+.tl-line::before { left: 0; }
+.tl-line::after { right: 0; }
+.tl-before::before, .tl-after::after {
+  width: 7px;
+  height: 7px;
+  top: -2px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  background: none;
+  transform: translateX(2px) rotate(45deg);
+}
+.tl-after::after { transform: translateX(-2px) rotate(225deg); }
+
+/* Context never scrolls out of sight when a small map pans horizontally. */
+.tl-band, .tl-loose {
+  position: sticky;
+  left: var(--spine);
+  width: calc(100cqi - var(--spine));
+  padding: 5px 8px;
+  --label: 145px;
+}
+.tl-track > * + :is(.tl-loose, .tl-band) { border-top: 1px solid var(--line); }
+.tl-loose, .tl-loose > div, .tl-band > div { @apply flex flex-wrap items-center gap-1.5; }
+.tl-loose { column-gap: 0; }
+.tl-loose > div { flex: 1 1 190px; min-width: 0; }
+.tl-loose > span, .tl-band summary { @apply flex items-center gap-2 text-[13px] text-quiet; min-height: var(--hit); width: var(--label); }
+.tl-loose > span { padding-left: 5px; }
+.tl-band { display: flow-root; }
+.tl-band summary { @apply w-fit cursor-pointer list-none px-1.5; }
+.tl-band[open] summary { float: left; width: var(--label); min-height: 33px; }
+.tl-band summary::-webkit-details-marker { display: none; }
+.tl-band summary::before { flex: none; }
+.tl-band summary span { color: var(--text); }
+.tl-band summary:hover { color: var(--accent); }
+
+/* One continuous plane accepts drops between tasks, including precise dates. */
+.tl-view:has([data-dragging]) .tl-axis [data-can-drop] {
+  box-shadow: inset 0 0 0 1px var(--control);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--hot) 54%, var(--pane));
+}
+.tl-lane:has([data-dragging]) .tl-guides > i:nth-child(odd) { background: color-mix(in srgb, var(--quiet) 6%, transparent); }
+.tl-lane:has([data-dragging]) [data-can-drop] { box-shadow: inset 0 0 0 1px var(--control); }
+.tl .tl-view .tl-axis [data-drop-zone=ok]:not(.tl-ruler), .tl .tl-lane :is([data-loose], [data-bucket])[data-drop-zone=ok] {
+  background: var(--hot);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tl :is(.tl-dated, .tl-ruler)[data-drop-zone=ok]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 var(--right) 0 var(--left);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tl .tl-view .tl-axis [data-drop-zone=no] { background: var(--pane); color: var(--dim); box-shadow: none; }
+
+@media (pointer: coarse) { .tl-view { --hit: 36px; } }
+@container canvas (max-width: 700px) { .tl { padding-inline: 12px; } }
+@container (min-width: 684px) {
+  .tl-view .tl-jump { display: none; }
+  .tl-view .tl-pan { overflow: visible; }
+}
+@container (max-width: 851px) {
+  .tl-view { --spine: 0px; }
+  .tl-scale, .tl-lane { display: block; }
+  .tl-corner { display: none; }
+  .tl-heading { width: 100cqi; top: calc(var(--filter-height, 0px) + var(--axis-height)); border-right: none; }
+  .tl-caption { position: static; grid-template-columns: var(--hit) minmax(0, max-content) auto; padding-block: 4px; }
+  .tl-count { grid-column: 3; padding-left: 10px; white-space: nowrap; }
+  .tl-track :focus { scroll-margin-top: calc(var(--axis-height) + 40px); }
+}
+@container (max-width: 683px) {
+  .tl-view[data-layout=map] .tl-heading { top: auto; }
+  /* Keep the scaled marks on the whole calendar. Stack the labels below
+     them, clamped to the part of that calendar visible through this pane. */
+  .tl-view[data-layout=map] .tl-span {
+    padding-top: var(--hit);
+    --label-width: min(50%, 100cqi - 8px);
+    --offset: clamp(0px, var(--tl-scroll, 0px), 100% - 100cqi);
+    --near: calc(var(--offset) + 4px);
+    --far: calc(100% - 100cqi - var(--offset) + 4px);
+    --travel: calc(100cqi - 8px - var(--label-width));
+  }
+  .tl-view[data-layout=map] .tl-span .tl-mark { top: calc(var(--hit) / 2); }
+  .tl-view[data-layout=map] .tl-span > :is(.tl-task, .tl-with-week, .tl-due-link) {
+    margin-left: clamp(var(--near), var(--left), var(--near) + var(--travel));
+    max-width: var(--label-width);
+  }
+  .tl-view[data-layout=map] .tl-span.tl-end > :is(.tl-task, .tl-with-week, .tl-due-link) {
+    margin-left: auto;
+    margin-right: clamp(var(--far), var(--right), var(--far) + var(--travel));
+  }
+  .tl-view[data-layout=map] .tl-span .tl-subject { flex-basis: 100%; }
+  .tl-view[data-layout=map] .tl-span .tl-target:not(:has(.tl-due)) .tl-when { @apply not-sr-only; }
+  .tl-view[data-layout=auto] { container-name: tl-rows; }
+  .tl-toolbar { gap: 6px 8px; }
+  .tl-toolbar .tl-scales button { padding-inline: 8px; }
+  .tl-totals { gap: 4px 12px; }
+  .tl-toolbar .tl-jump { order: 2; }
+}
+@container (max-width: 520px) {
+  .tl-view { --hit: 36px; }
+  .tl-scale-choice { gap: 8px; order: -2; }
+  .tl-toolbar .tl-scales button { padding-inline: 6px; }
+  .tl-toolbar [data-tl-layout] { padding-inline: 4px; order: -1; }
+  .tl-toolbar :is(.tl-quarters, .tl-months) button { min-width: 34px; padding-inline: 5px; }
+  .tl-band[open] summary { float: none; width: fit-content; }
+  .tl-loose > span { width: 100%; }
+}
+
+/* Rows share task controls and focus keys. During a drag the ruler becomes
+   a date tray, overlaid without moving the record under the pointer. */
+.tl-view[data-layout=rows] { container-name: tl-rows; }
+@container tl-rows (min-width: 0px) {
+  .tl [data-tl-layout=map] { display: block; }
+  .tl [data-tl-layout=rows], .tl-toolbar .tl-jump, .tl-axis-pan, .tl-guides, .tl-mark, .tl-date-only { display: none; }
+  .tl-pan { --axis-height: 0px; overflow: visible; }
+  .tl-view :is(.tl-canvas, .tl-scale) { min-width: 0; }
+  .tl-target:not(:has(.tl-due)) .tl-when { @apply not-sr-only; }
+  .tl-buckets, .tl-buckets > div, .tl-dated, .tl-span:not(.tl-date-only), .tl-lane .tl-loose, .tl-loose > div { display: contents; }
+  .tl-lane .tl-track :is(.tl-task, .tl-with-week) { max-width: 100%; margin: 0; }
+  .tl-lane .tl-track :is(.tl-task:not(.tl-with-week *), .tl-with-week) { width: 100%; background: var(--pane); }
+  .tl-lane .tl-track :is(.tl-task:not(.tl-with-week *), .tl-with-week):hover { background: var(--raised); }
+  .tl-track { @apply flex flex-col gap-1.5 p-2; }
+  .tl-lane .tl-loose > span { display: none; }
+  .tl-band { width: 100%; position: static; padding-inline: 0; }
+  .tl-band[open] summary { float: none; width: fit-content; }
+  .tl-view:has([data-dragging]) .tl-axis-pan { display: block; overflow: visible; height: 0; }
+  .tl-scale { display: block; border: 0; }
+  .tl-corner, .tl-axis [data-go=quarter], .tl-ruler, .tl-axis [data-tick] span + span { display: none; }
+  .tl-axis { position: absolute; top: 0; width: 100%; background: var(--pane); box-shadow: 0 4px 16px var(--bg); grid-template-columns: repeat(3, 1fr); }
+  .tl-month .tl-axis { grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); }
+  .tl-month .tl-axis [data-tick] { min-height: var(--hit); padding: 6px; }
+  .tl-month .tl-axis [data-tick] span { display: none; }
+  .tl-year .tl-axis { grid-template-columns: repeat(6, 1fr); }
+  .tl-year .tl-axis button { padding-inline: 3px; }
+}
+@container tl-rows (max-width: 520px) { .tl-track { padding-inline: 0; } }

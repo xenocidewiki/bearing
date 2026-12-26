@@ -1,0 +1,342 @@
+openapi: 3.1.1
+info:
+  title: Bearing local intake
+  version: 1.2.0
+  description: >-
+    Sender API. HTTP/1.1 over the paired private Unix socket (default ~/.bearing/intake.sock), never TCP.
+    One source per key. See api.md for transport, validation and replay rules.
+servers:
+  - url: http://bearing.invalid/v1
+    description: Logical HTTP authority only. Disable network fallback, proxies and redirects.
+security:
+  - SourceKey: []
+paths:
+  /sources/{sourceId}/records:
+    parameters:
+      - $ref: '#/components/parameters/Source'
+    post:
+      operationId: publishRecord
+      summary: Publish a complete source snapshot or a text-free terminal state
+      description: >-
+        Requires records:write. Higher versions replace, including across gaps.
+        An identical current version replays the receipt without side effects.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Record' }
+            examples:
+              create:
+                value: { externalId: R-17, version: 1, lifecycle: open, title: Compare totals }
+              update:
+                value:
+                  externalId: R-17
+                  version: 2
+                  lifecycle: open
+                  title: Compare the two reports
+                  description: "Review the December sheet.\nCompare totals before editing."
+                  link: https://tasks.example/items/R-17
+                  scheduledDate: '2026-12-21'
+                  deadline: '2026-12-22'
+                  importance: normal
+                  estimateMinutes: 20
+                  context: At desk
+                  order: 3
+              complete:
+                value: { externalId: R-17, version: 3, lifecycle: completed }
+              remove:
+                value: { externalId: R-17, version: 4, lifecycle: deleted }
+      responses:
+        '200':
+          description: Durable source receipt only. No claim about personal work.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code]
+                properties:
+                  code: { type: string, const: recorded }
+              example: { code: recorded }
+        '400': { $ref: '#/components/responses/Malformed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Stale version, conflicting current snapshot or no space for a new identity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+                properties:
+                  code: { enum: [stale_version, version_conflict, source_full] }
+              examples:
+                late: { value: { code: stale_version } }
+                tie: { value: { code: version_conflict } }
+                full: { value: { code: source_full } }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/Unsupported' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /sources/{sourceId}/proposals:
+    parameters:
+      - $ref: '#/components/parameters/Source'
+    post:
+      operationId: proposeAction
+      summary: Offer a next move or a session for private review
+      description: >-
+        Requires proposals:create. One proposal per current open record version.
+        These examples are alternatives. Neither intent acts on a session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Proposal' }
+            examples:
+              nextMove:
+                value:
+                  externalId: R-17
+                  version: 2
+                  intent: suggest
+                  issuedAt: '2026-12-21T09:10:00Z'
+                  action: Find the first row with different totals.
+              session:
+                value: { externalId: R-17, version: 2, intent: start, issuedAt: '2026-12-21T09:10:00Z' }
+      responses:
+        '202':
+          description: Receipt only, including replay. Never discloses review or session state.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code]
+                properties:
+                  code: { type: string, const: received }
+              example: { code: received }
+        '400': { $ref: '#/components/responses/Malformed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Record does not match, proposal slot already used by another body or request outside its time window.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+                properties:
+                  code: { enum: [record_required, stale_version, record_closed, proposal_conflict, outside_window] }
+              examples:
+                missing: { value: { code: record_required } }
+                late: { value: { code: stale_version } }
+                terminal: { value: { code: record_closed } }
+                tie: { value: { code: proposal_conflict } }
+                timing: { value: { code: outside_window } }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/Unsupported' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /sources/{sourceId}/pickups:
+    parameters:
+      - $ref: '#/components/parameters/Source'
+    post:
+      operationId: reportPickup
+      summary: Report or withdraw the latest verified self-claim without case data
+      description: >-
+        Requires a pickup-only grant. Monotonic version per source. A new event must be
+        less than 15 minutes old, never future-dated. No assignment inference or remote action.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, event, issuedAt]
+              properties:
+                version: { $ref: '#/components/schemas/Version' }
+                event: { type: string, enum: [self-claim, withdrawn] }
+                issuedAt: { $ref: '#/components/schemas/Instant' }
+            example: { version: 7, event: self-claim, issuedAt: '2026-12-22T12:00:00Z' }
+      responses:
+        '202':
+          description: Received, including identical replay. No personal decision is disclosed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code]
+                properties:
+                  code: { type: string, const: received }
+        '400': { $ref: '#/components/responses/Malformed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Superseded version, conflicting replay or outside the time window.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+                properties:
+                  code: { enum: [stale_version, version_conflict, outside_window] }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/Unsupported' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    SourceKey:
+      type: apiKey
+      in: header
+      name: X-Bearing-Key
+      description: One local capability per paired source. Not a provider credential.
+  parameters:
+    Source:
+      name: sourceId
+      in: path
+      required: true
+      schema: { type: string, pattern: '^src_[0-9a-f]{32}(?![\s\S])' }
+      example: src_0123456789abcdef0123456789abcdef
+  schemas:
+    ExternalId:
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\s\S])'
+      description: Stable case-sensitive identifier; never recycled within this source.
+    Version:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+    Text:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: '\S'
+      not: { pattern: '[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]' }
+      description: Single line of plain text, not markup or an instruction to execute.
+    Description:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      pattern: '\S'
+      not: { pattern: '[\u0000-\u0008\u000B-\u001F\u007F-\u009F\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]' }
+      description: Plain task details. LF and tab are allowed; no other controls or invisible formatting.
+    Day:
+      type: string
+      format: date
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\s\S])'
+    Instant:
+      type: string
+      format: date-time
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](Z|[+-][0-9]{2}:[0-9]{2})(?![\s\S])'
+      not: { pattern: '-00:00$' }
+      description: RFC 3339, whole seconds, known offset, no leap seconds.
+    Record:
+      type: object
+      additionalProperties: false
+      required: [externalId, version, lifecycle]
+      properties:
+        externalId: { $ref: '#/components/schemas/ExternalId' }
+        version: { $ref: '#/components/schemas/Version' }
+        lifecycle: { type: string, enum: [open, completed, deleted] }
+        title: { $ref: '#/components/schemas/Text' }
+        description: { $ref: '#/components/schemas/Description' }
+        link:
+          type: string
+          format: uri
+          maxLength: 1024
+          pattern: '^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?(?![\s\S])'
+          description: Only the approved HTTPS host and a simple non-secret path.
+        scheduledDate: { $ref: '#/components/schemas/Day' }
+        deadline: { $ref: '#/components/schemas/Day' }
+        dueAt: { $ref: '#/components/schemas/Instant' }
+        importance: { type: string, enum: [high, normal, low] }
+        estimateMinutes: { type: integer, minimum: 1, maximum: 10080 }
+        context: { $ref: '#/components/schemas/Text', maxLength: 120 }
+        order: { type: integer, minimum: 0, maximum: 2147483647 }
+      not: { required: [deadline, dueAt] }
+      if:
+        properties:
+          lifecycle: { const: open }
+      then: { required: [title] }
+      else: { maxProperties: 3 }
+    Proposal:
+      type: object
+      additionalProperties: false
+      required: [externalId, version, intent, issuedAt]
+      properties:
+        externalId: { $ref: '#/components/schemas/ExternalId' }
+        version: { $ref: '#/components/schemas/Version' }
+        intent: { type: string, enum: [suggest, start] }
+        issuedAt: { $ref: '#/components/schemas/Instant' }
+        action: { $ref: '#/components/schemas/Text' }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string }
+  headers:
+    Retry:
+      required: true
+      description: Minimum seconds to wait before retrying.
+      schema: { type: integer, minimum: 1 }
+      example: 30
+  responses:
+    Malformed:
+      description: Malformed request or ambiguous JSON.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: malformed } } }
+          example: { code: malformed }
+    Unauthenticated:
+      description: Missing, invalid, expired or revoked key.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: { type: string, const: 'BearingKey realm="local"' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: unauthorized } } }
+          example: { code: unauthorized }
+    Forbidden:
+      description: Wrong source or permission.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: forbidden } } }
+          example: { code: forbidden }
+    TooLarge:
+      description: Body exceeds 8192 bytes.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: too_large } } }
+          example: { code: too_large }
+    Unsupported:
+      description: Requires uncompressed UTF-8 application/json.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: unsupported_media } } }
+          example: { code: unsupported_media }
+    Invalid:
+      description: Invalid fields, values or link policy.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: invalid_record } } }
+          example: { code: invalid_record }
+    Throttled:
+      description: Source rate limit reached.
+      headers:
+        Retry-After: { $ref: '#/components/headers/Retry' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: rate_limited } } }
+          example: { code: rate_limited }
+    Unavailable:
+      description: Local store temporarily unavailable. Retry the same request.
+      headers:
+        Retry-After: { $ref: '#/components/headers/Retry' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error', properties: { code: { const: unavailable } } }
+          example: { code: unavailable }

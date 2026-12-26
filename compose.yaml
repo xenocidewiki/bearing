@@ -1,0 +1,29 @@
+services:
+  bearing:
+    build: .
+    init: true
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      - "127.0.0.1:47372:47372"
+      # Only listens during an explicit Google Calendar sign-in.
+      - "127.0.0.1:47371:47371"
+    volumes:
+      - bearing-data:/var/lib/bearing
+    tmpfs:
+      - /run/bearing:rw,noexec,nosuid,nodev,uid=1000,gid=1000,mode=0700,size=64k
+    networks: [desktop]
+
+networks:
+  desktop:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+
+volumes:
+  bearing-data:

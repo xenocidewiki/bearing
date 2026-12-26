@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="368" viewBox="0 0 980 368" role="img" aria-labelledby="title desc">
+  <title id="title">Inbox · Filing two marked requests</title>
+  <desc id="desc">Five of eleven items match Relay. Two are marked. A chooser at the bottom shows the full paths of two Detections buckets. Select a destination, then File 2 here or Cancel. Neither owner nor date is inferred.</desc>
+  <style>
+    :root { color-scheme:light dark; --fg:#182835; --muted:#526577; --accent:#006c54; --border:#bdcbd0; --surface:#edf3f4 }
+    @media (prefers-color-scheme:dark) { :root { --fg:#f1f0df; --muted:#a3b7bb; --accent:#94f2bd; --border:#35454d; --surface:#0c151b } }
+    text { font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; color:var(--fg); fill:currentColor }
+    path,circle,rect { stroke:currentColor; color:var(--border); stroke-width:1.5; fill:none }
+    .code,.num,.tag { font:14px 'SFMono-Regular',Consolas,monospace }
+    .num { text-anchor:end }
+    .tag { font-weight:650; font-size:12px; letter-spacing:.8px }
+    .head { font-size:20px; font-weight:680 }
+    .bold { font-weight:650 }
+    .dim { color:var(--muted) }
+    .hot { color:var(--accent) }
+    .solid { fill:var(--accent); stroke:none }
+    .inverse { color:var(--surface) }
+    .rule { stroke-width:1 }
+    .shade { fill:currentColor; stroke:none; opacity:.09 }
+    .panel { fill:var(--surface); stroke:none }
+  </style>
+  <path class="dim" d="M18 20h16m-16 6h16m-16 6h16"/>
+  <text x="54" y="34" class="head">Inbox</text><text x="132" y="33" class="code dim">5 of 11</text>
+  <text x="327" y="32" class="code dim">/</text><text x="350" y="32" class="code">relay</text>
+  <path d="M325 40H726" class="rule"/>
+  <text x="950" y="32" class="num dim">Clear filter</text>
+  <path d="M13 56H967" class="rule"/>
+  <rect x="13" y="63" width="954" height="34" rx="3" class="hot shade"/>
+  <rect x="13" y="131" width="954" height="34" rx="3" class="hot shade"/>
+  <rect x="23" y="72" width="16" height="16" rx="3" class="solid"/>
+  <rect x="23" y="106" width="16" height="16" rx="3" class="dim"/>
+  <rect x="23" y="140" width="16" height="16" rx="3" class="solid"/>
+  <rect x="23" y="174" width="16" height="16" rx="3" class="dim"/>
+  <rect x="23" y="208" width="16" height="16" rx="3" class="dim"/>
+  <path d="M26 80l4 4 6-8M26 148l4 4 6-8" class="inverse" style="stroke-width:2.3"/>
+  <text x="56" y="85" class="bold">Add the missing reason to Relay alerts</text><text x="548" y="85" class="dim">Review note</text><text x="754" y="85" class="code hot">PR 214 ↗</text><text x="950" y="85" class="num dim">09:42</text>
+  <text x="56" y="119">Who owns the Relay inventory?</text><text x="548" y="119" class="dim">Meeting</text><text x="754" y="119" class="code hot">Notes ↗</text><text x="950" y="119" class="num dim">09:16</text>
+  <text x="56" y="153" class="bold">Check the Relay alert route</text><text x="548" y="153" class="dim">Message</text><text x="754" y="153" class="code hot">Thread ↗</text><text x="950" y="153" class="num dim">Wed</text>
+  <text x="56" y="187">Relay follow-up: Nomad rollout differs</text><text x="548" y="187" class="dim">Ticket change</text><text x="754" y="187" class="code hot">OPS-63 ↗</text><text x="950" y="187" class="num dim">Tue</text>
+  <text x="56" y="221">Relay: collect open questions before the review</text><text x="548" y="221" class="dim">Quick capture</text><text x="950" y="221" class="num dim">Mon</text>
+  <rect x="13" y="244" width="954" height="115" rx="5" class="panel"/>
+  <path d="M15 249v104" class="hot" style="stroke-width:3"/>
+  <text x="31" y="269" class="tag">FILE 2 AS TASKS</text>
+  <text x="31" y="300" class="dim">Recent paths</text>
+  <text x="31" y="338" class="hot bold">Browse all…</text>
+  <text x="210" y="269" class="dim code">Search destination</text>
+  <path d="M208 276H574" class="rule"/>
+  <circle cx="216" cy="299" r="7" class="hot"/><circle cx="216" cy="299" r="4" class="solid"/>
+  <text x="238" y="304" class="bold">Relay / Kubernetes / Detections</text>
+  <circle cx="216" cy="333" r="7" class="dim"/>
+  <text x="238" y="338">Relay / Nomad / Detections</text>
+  <text x="947" y="269" class="num dim">No owner or date</text>
+  <rect x="527" y="282" width="221" height="35" rx="5" class="solid"/>
+  <text x="637" y="304" class="inverse bold" text-anchor="middle">File 2 under Kubernetes</text>
+  <text x="773" y="304">Cancel</text>
+</svg>

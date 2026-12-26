@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      export-image:
+        type: boolean
+        default: false
+    outputs:
+      image:
+        value: ${{ jobs.container.outputs.image }}
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Build, unit and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run test:ui -- --forbid-only --workers=2
+
+  container:
+    name: Compose build, entrypoints and persistence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      image: ${{ steps.smoke.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - id: smoke
+        run: node .github/scripts/smoke-compose.mjs ${{ inputs.export-image && '--export' || '' }}
+      - if: inputs.export-image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bearing-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bearing.tar
+          if-no-files-found: error
+          retention-days: 1

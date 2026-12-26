@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bearing:tasks:1",
+  "title": "Bearing task document, version 1",
+  "description": "A local snapshot of accepted work. IDs are stable, opaque and unique. Project order and each project's task order are significant. Parents reference projects in this document; currentTaskId belongs to that project's tasks. A first step shares its task's identity and never counts as a completion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "day", "activeProjectId", "projects"],
+  "properties": {
+    "version": { "const": 1 },
+    "day": { "$ref": "#/$defs/date" },
+    "activeProjectId": { "$ref": "#/$defs/id" },
+    "projects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/project" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "externalId": { "type": "string" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "estimateMinutes": { "type": "integer", "minimum": 1 },
+        "scheduledDate": { "$ref": "#/$defs/date" },
+        "deadline": { "$ref": "#/$defs/date" },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "importance": { "enum": ["high", "normal", "low"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "currentTaskId", "tasks"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parentId": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "goal": { "type": "string" },
+        "status": { "enum": ["open", "needs-decision", "finished"] },
+        "currentTaskId": { "$ref": "#/$defs/id" },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asOf", "current", "next"],
+          "properties": {
+            "asOf": { "$ref": "#/$defs/date" },
+            "current": { "type": "string" },
+            "next": { "type": "string" }
+          }
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/task" } }
+      }
+    },
+    "checkpoint": {
+      "description": "The most recent update to this task. Priority persists independently of today's Main order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "next", "at"],
+      "properties": {
+        "current": { "type": "string", "maxLength": 640 },
+        "next": { "type": "string", "maxLength": 640 },
+        "at": { "type": "string", "format": "date-time" },
+        "priority": { "enum": ["high", "normal", "low"] },
+        "source": { "enum": ["bearing", "roadmap", "sample"] }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "action", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "action": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "finish": { "type": "string" },
+        "mainRank": { "type": "integer", "description": "Present only for Main. Sort ascending across projects for this day. Gaps and negative values are valid. Held tasks keep their rank." },
+        "checkpoint": { "$ref": "#/$defs/checkpoint" },
+        "firstStep": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "status"],
+          "properties": {
+            "action": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["ready", "active", "done"] }
+          }
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "status": { "enum": ["open", "held", "done"] },
+        "waitingFor": { "type": "string", "minLength": 1 },
+        "completedOn": { "$ref": "#/$defs/date" }
+      },
+      "oneOf": [
+        { "properties": { "status": { "const": "open" }, "waitingFor": false, "completedOn": false } },
+        { "properties": { "status": { "const": "held" }, "completedOn": false }, "required": ["waitingFor"] },
+        { "properties": { "status": { "const": "done" }, "waitingFor": false }, "required": ["completedOn"] }
+      ]
+    }
+  }
+}

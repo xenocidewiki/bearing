@@ -1,0 +1,230 @@
+@import './dates.css';
+@import './routine.css';
+@import './weekly.css';
+
+/* Bearing owns the reset, type and colours. Keep utility scans local to these views. */
+#dock[role='main'] #panel[data-view='upcoming'] {
+  width: min(100% - 2 * var(--pad), 960px);
+}
+#dock[role='main'] #panel:is([data-view='upcoming'],[data-view='weekly']) {
+  form[aria-busy='true'] { cursor: progress; }
+}
+#panel {
+  .life-nav, .life-actions, .life-bar, .life-active, .life-tea {
+    @apply flex flex-wrap items-center;
+    gap: 5px;
+  }
+  .life-nav { gap: 6px; }
+  .life-nav button, .life-actions button, .life-actions a, .life-source, .life-header a {
+    min-height: 34px;
+    font-size: 13px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .life-actions a, .life-source {
+    @apply inline-flex items-center;
+    gap: 6px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .life-actions a:hover, .life-source:hover { text-decoration: underline; }
+  .life-source i { font-style: normal; }
+  .life-nav button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    min-height: 43px;
+    padding: 3px 9px 1px;
+    color: var(--quiet);
+    font-weight: 550;
+  }
+  .life-nav button.is-active {
+    color: var(--accent);
+    border-color: currentColor;
+    background: none;
+  }
+  .life-nav button:hover { color: var(--text); }
+  .life-bar { justify-content: space-between; gap: 8px; }
+  .life-header {
+    padding: 8px 0 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  .life-header > .life-actions { padding-bottom: 6px; }
+  .life-nav button:last-child { margin-left: auto; }
+  .life-edit { color: var(--text); font-weight: 550; padding-inline: 3px; white-space: normal; }
+  .life-edit:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .life-active .life-edit { font-size: 16px; }
+  #blockLineup .life-main small:empty { display: none; }
+  .life-body { padding-block: 4px 22px; }
+  .personal footer { border-top: 1px solid var(--edge); padding-block: 10px; }
+  .life-row, .life-pick {
+    @apply flex items-center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 5px 3px;
+    border-bottom: 1px solid color-mix(in srgb,var(--edge) 75%,transparent);
+  }
+  .life-row:focus-within, .life-row:has(button:hover), .life-incoming.is-open {
+    background: color-mix(in srgb, var(--hot) 55%, transparent);
+  }
+  .life-row:last-child { border-bottom: none; }
+  .life-main {
+    @apply flex flex-col items-start text-left min-w-0;
+    flex: 1;
+    gap: 3px;
+    padding-block: 4px;
+    color: var(--text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .life-main strong, .life-block .life-main b { font-weight: 550; }
+  .life-main:hover:not(:disabled) strong { color: var(--accent); }
+  .life-number { color: var(--spark); font-weight: 500; }
+  .life-blank { padding: clamp(24px,6cqh,65px) 0 32px; }
+  .life-blank pre, .life-tea pre { color: var(--accent); font: 12px/1.11 var(--mono); margin: 0 0 14px; }
+  .life-blank h3, .life-active h3 { font: 600 18px/1.45 var(--sans); margin: 0; letter-spacing: -.015em; color: var(--text); }
+  .life-blank p, .life-empty { font-size: 14px; color: var(--quiet); margin-block: 4px 18px; }
+  .life-form { width: min(100%, 65ch); margin: 24px auto; line-height: 1.6; }
+  .life-attachment {
+    padding: 9px 12px;
+    border-left: 2px solid var(--accent);
+    background: var(--pane);
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+  }
+  .life-attachment strong { font-weight: 600; }
+  .life-form .inline { flex-wrap: wrap; gap: 12px; }
+  .life-form .inline label:not(.tick) { margin: 0; min-width: min(100%, 13ch); }
+  .life-form details, .life-project { border-block: 1px solid var(--edge); margin-block: 18px; }
+  .life-form details summary, .life-project summary, .life-history summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--quiet);
+    padding: 11px 0;
+  }
+  .life-form :is(summary:hover, details[open] summary), .life-project summary:hover, .life-history summary:hover { color: var(--accent); }
+  .life-form label { min-width: 0; }
+  .life-form input { min-width: 0; }
+  .life-form textarea { resize: none; field-sizing: content; min-height: 4.5em; }
+  .life-form small, .life-meta, .life-section small, .life-block small, .life-pick small {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--quiet);
+    overflow-wrap: anywhere;
+  }
+  .life-form small { display: block; margin-top: 10px; }
+  .life-section { margin-block: 24px 6px; }
+  .life-section > h3, .life-section > div > h3, .life-builder > .life-form h3 {
+    font: 600 12px/1.5 var(--mono);
+    color: var(--visited);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  .life-section > .life-list { border-top: 1px solid var(--edge); }
+  .life-row .life-check, .life-done, .life-held {
+    font: 500 14px/1 var(--mono);
+    width: 40px;
+    min-height: 36px;
+    @apply inline-flex shrink-0 justify-center items-center;
+    padding: 0;
+    color: var(--quiet);
+  }
+  .life-done, .life-check:hover { color: var(--accent); }
+  .life-held, .life-due { color: var(--spark); }
+  .life-row .life-check:hover { background: var(--hot); }
+  .life-history { margin-top: 20px; border-top: 1px solid var(--edge); }
+  .life-history summary { color: var(--accent); }
+  .life-tea {
+    margin: 14px 0;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+    gap: 18px;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .life-tea > div { flex: 1 1 16ch; }
+  .life-tea pre { margin: 0; color: var(--spark); }
+  .life-tea i { display: block; font-style: normal; }
+  .life-builder {
+    @apply grid items-start;
+    grid-template-columns: minmax(230px, 1fr) 1.65fr;
+    gap: clamp(20px, 5cqw, 60px);
+  }
+  .life-builder .life-row { font-size: 13px; gap: 6px; }
+  .life-pick {
+    width: 100%;
+    text-align: left;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+  }
+  .life-pick small { text-align: right; flex-shrink: 0; max-width: 42%; }
+  #blockCheck { margin-top: 14px; }
+  #blockCheck.error { color: var(--danger); }
+  #blockTotals { margin: 8px 0 28px; }
+  .life-block { padding: 12px 10px; border-bottom: 1px solid var(--edge); }
+  .life-block.is-live { background: var(--pane); border-left: 2px solid var(--accent); padding-inline: 18px; }
+  .life-active { margin-top: 16px; }
+  .life-preview { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; margin-top: 4px; }
+  .life-inbox .life-nav { margin-bottom: 14px; gap: 3px; }
+  .life-inbox .life-nav button:nth-child(3) { margin-left: auto; }
+  .life-incoming { border-bottom: 1px solid var(--edge); padding-bottom: 4px; }
+  .life-incoming > .life-main { width: 100%; padding: 11px; }
+  .life-incoming .life-evidence, .life-incoming .life-actions, .life-incoming .life-review { padding-inline: 10px; }
+  .life-evidence p { max-width: 70ch; margin-block: 6px; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; }
+  .life-evidence .life-source { padding: 0; }
+  .life-triage { padding-block: 10px; }
+  #lifeStatus:empty { display: none; }
+  #lifeStatus { color: var(--spark); }
+}
+.life-results { padding-block: 10px; margin-block: 10px; }
+.life-results small { font-size: 13px; color: var(--accent); }
+.life-results ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.life-results li { font-size: 14px; overflow-wrap: anywhere; line-height: 1.65; }
+.life-results li::before { content: '[x]  '; white-space: pre; color: var(--accent); }
+#personalNow {
+  display: block;
+  padding: 6px 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--visited);
+}
+#personalNow:hover { color: var(--accent); }
+#personalNow[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #panel .life-tea:not(.still) i { animation: tea-steam 1.9s ease-in-out 2; }
+  @keyframes tea-steam { 45% { transform: translate(2px,-4px); opacity: .48; } }
+}
+@container (max-width: 730px) {
+  #panel .life-builder { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  #panel .life-builder .life-form { width: 100%; margin-bottom: 0; }
+  #panel .life-header { align-items: stretch; flex-direction: column; gap: 6px; }
+  #panel .life-header .life-nav { gap: 0; border-bottom: 1px solid var(--edge); }
+  #panel .life-header .life-actions { padding-bottom: 6px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  #panel .life-header .life-actions button { justify-content: center; padding-inline: 3px; white-space: normal; text-align: center; }
+  #panel .life-row { flex-wrap: wrap; gap: 3px; }
+  #panel .life-row .life-main { flex: 1 1 18ch; }
+  #panel .life-actions { gap: 3px; }
+  #panel .life-header button, #panel .life-actions button { padding-inline: 7px; }
+}
+@container (max-width: 420px) {
+  #panel .life-header .life-nav button { min-width: 0; font-size: 12px; padding-inline: 5px; }
+  #panel .life-header .life-actions button { font-size: 12px; }
+  #panel .life-incoming .life-actions { padding-inline: 4px; }
+  #panel .life-triage { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #panel .life-triage button { justify-content: center; white-space: normal; text-align: center; }
+  #panel .life-main { padding-inline: 5px; }
+  #panel .life-form .inline { gap: 8px; }
+  #panel .life-form .inline label:not(.tick) { min-width: min(100%, 120px); }
+}
+@media (pointer: coarse) {
+  #panel .personal :is(button, summary, a), #panel .life-row .life-check, #panel .life-form :is(button, summary) { min-height: 44px; }
+}

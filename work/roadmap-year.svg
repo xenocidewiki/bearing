@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 455" width="980" height="455" role="img" aria-labelledby="title desc">
+  <title id="title">2027 planning windows · Relay in April</title>
+  <desc id="desc">Kubernetes is planned for the second quarter and Nomad the third. A single policy appears under both, so Relay counts three finished tasks out of seven. The open April section shows two tasks. Quarter-only and undated work are separate.</desc>
+  <style>
+    :root { color-scheme:light dark; --fg:#182835; --muted:#526577; --accent:#006c54; --warning:#955005; --border:#bdcbd0; --surface:#edf3f4 }
+    @media (prefers-color-scheme:dark) { :root { --fg:#f1f0df; --muted:#a3b7bb; --accent:#94f2bd; --warning:#ffd088; --border:#35454d; --surface:#0c151b } }
+    text { font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; color:var(--fg); fill:currentColor }
+    path,circle,rect { stroke:currentColor; color:var(--border); stroke-width:1.5; fill:none }
+    .tag,.count,.mon,.num { font:14px 'SFMono-Regular',Consolas,monospace; text-anchor:middle }
+    .tag { font-weight:650 }
+    .num,.end { text-anchor:end }
+    .heading { font-size:20px; font-weight:680 }
+    .strong { font-weight:650 }
+    .mon,.dim { color:var(--muted) }
+    .hot { color:var(--accent) }
+    .wait { color:var(--warning) }
+    .axis { stroke-width:1 }
+    .tick { opacity:.8; stroke-dasharray:2 5; stroke-width:1 }
+    .window { stroke-width:2.5; stroke-linecap:round }
+    .shade { fill:currentColor; stroke:none; opacity:.09 }
+    .solid { fill:currentColor; stroke:none }
+  </style>
+  <path class="dim" d="M18 20h16m-16 6h16m-16 6h16"/>
+  <text x="54" y="33" class="heading">2027</text>
+  <path class="dim" d="M136 20l-6 6 6 6m23-12 6 6-6 6"/>
+  <text x="211" y="32" class="dim">Week</text><text x="280" y="32" class="dim">Month</text>
+  <text x="357" y="32" class="dim">Quarter</text><text x="446" y="32" class="hot strong">Year</text>
+  <path class="window hot" d="M446 48h31"/>
+  <path class="dim window" d="M715 21v10m0-5h39m0-5v10"/>
+  <text x="767" y="32" class="dim">Rough planning window</text>
+  <path class="axis" d="M14 50H965M14 115H965M14 268H965M248 50V268M392 50V268M536 50V268M680 50V268M824 50V268"/>
+  <path class="tick" d="M296 115V268M344 115V268M440 115V268M488 115V268M584 115V268M632 115V268M728 115V268M776 115V268"/>
+  <rect x="393" y="84" width="46" height="184" class="shade hot"/>
+  <text x="23" y="103" class="strong">Active projects</text>
+  <text x="320" y="74" class="tag dim">Q1</text><text x="464" y="74" class="tag hot">Q2</text>
+  <text x="608" y="74" class="tag dim">Q3</text><text x="752" y="74" class="tag dim">Q4</text>
+  <text x="272" y="103" class="mon">Jan</text><text x="320" y="103" class="mon">Feb</text><text x="368" y="103" class="mon">Mar</text>
+  <text x="416" y="103" class="tag hot">Apr</text><text x="464" y="103" class="mon">May</text><text x="512" y="103" class="mon">Jun</text>
+  <text x="560" y="103" class="mon">Jul</text><text x="608" y="103" class="mon">Aug</text><text x="656" y="103" class="mon">Sep</text>
+  <text x="704" y="103" class="mon">Oct</text><text x="752" y="103" class="mon">Nov</text><text x="800" y="103" class="mon">Dec</text>
+  <text x="893" y="102" class="tag dim">Tasks done</text>
+  <path class="dim" d="M23 132l5 5 5-5m-5 15v54q0 7 7 7h12m-19-43q0 7 7 7h12"/>
+  <text x="43" y="140" class="strong">Relay</text>
+  <text x="60" y="177" class="hot strong">Kubernetes</text>
+  <text x="60" y="213">Nomad</text>
+  <path class="dim" d="M26 238l5 5-5 5"/>
+  <text x="43" y="249" class="strong">Anonymizer</text>
+  <path class="window" style="color:var(--fg)" d="M398 129v12m0-6h276m0-6v12M446 238v12m0-6h84m0-6v12"/>
+  <rect x="15" y="155" width="949" height="33" rx="3" class="shade hot"/>
+  <path class="hot window" d="M398 166v12m0-6h132m0-6v12"/>
+  <path class="dim window" d="M542 202v12m0-6h132m0-6v12"/>
+  <circle cx="416" cy="172" r="5" class="solid hot"/>
+  <path class="hot" d="M416 178v86q0 10-10 10H31q-11 0-11 11v20"/>
+  <path d="M840 135h56m-56 37h56m-56 36h56m-56 36h56" style="stroke-width:5"/>
+  <path d="M840 135h24m-24 37h33.6m-33.6 36h18.67m-18.67 36h14" style="stroke-width:5" class="hot"/>
+  <text x="951" y="140" class="num strong">3/7</text>
+  <text x="951" y="177" class="num hot strong">3/5</text>
+  <text x="951" y="213" class="num dim">1/3</text>
+  <text x="951" y="249" class="num strong">1/4</text>
+  <text x="948" y="297" class="num dim">1 shared policy · counted once</text>
+  <path class="hot" d="M15 301l5 5 5-5"/>
+  <text x="35" y="308" class="heading">April</text>
+  <text x="104" y="307" class="strong hot">Relay / Kubernetes</text>
+  <text x="35" y="336" class="dim">Other Relay tasks</text>
+  <text x="191" y="336" class="strong">Q2 only (1)</text><text x="310" y="336" class="strong">No date (1)</text>
+  <text x="948" y="336" class="end hot strong">+  Add here</text>
+  <path class="axis" d="M20 353H965M20 397H965"/>
+  <circle cx="45" cy="375" r="5" class="hot"/><path d="M39 419l6-6 6 6-6 6z" class="wait"/>
+  <text x="66" y="380" class="strong">Draft the alert description</text>
+  <text x="66" y="424">Verify the alert with a sample</text>
+  <text x="498" y="380" class="mon">Me</text><text x="498" y="424" class="mon">Me</text>
+  <text x="560" y="380" class="hot">Ready</text><text x="560" y="424" class="wait">Waiting for sample</text>
+  <text x="948" y="380" class="end hot strong">Details ⌄</text>
+  <text x="948" y="424" class="end wait strong">Check today</text>
+</svg>
