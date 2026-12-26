@@ -50,7 +50,7 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
       - id: smoke
-        run: node .github/scripts/smoke-compose.mjs ${{ inputs.export-image && '--export' || '' }}
+        run: node scripts/smoke-compose.mjs ${{ inputs.export-image && '--export' || '' }}
       - if: inputs.export-image
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

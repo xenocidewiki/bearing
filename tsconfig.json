@@ -11,5 +11,6 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["work/src/**/*.ts", "work/tests/**/*.ts"]
+  "include": ["bearing/**/*.ts", "roadmap/**/*.ts", "common/**/*.ts", "server/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["bearing/worlds/doom/engine"]
 }

@@ -1,8 +1,6 @@
 # npm run build regenerates these. The vendored arcade and its source stay together.
 node_modules/
-/work/bearing.js
-/work/bearing.css
-/work/preview/build/
+/dist/
 test-results/
 playwright-report/
 blob-report/
@@ -15,21 +13,9 @@ coverage/
 /reviews/
 /RESEARCH.md
 /PLAN.md
-/work/trials.md
-/work/discovery.md
-/work/shortlist.md
-/work/integration-evidence.md
-/work/roadmap-studio.md
-/work/walkthrough.md
-/work/preview/compare.html
-/work/preview/compare.css
-/work/roadmap-inbox.png
-/work/roadmap-week.png
-/work/roadmap-year.png
+/local/
 /trials/
 /logs/
-/work/logs/
-/work/trials/
 
 # Local runtime, browser exports and credentials (keep BEARING_HOME outside Git).
 .bearing/
@@ -57,8 +43,7 @@ token.json
 /backup/
 /data/
 /codes
-/tasks.json
-/work/tasks.json
+tasks.json
 /exports/
 bearing-tasks-*.json
 roadmap-????-??-??.json

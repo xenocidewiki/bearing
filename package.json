@@ -6,15 +6,15 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "tsc --noEmit && tsc -p work/engine",
-    "build:engine": "node work/engine/build.mjs",
-    "build": "npm run check && esbuild work/src/bearing.ts --bundle --outfile=work/bearing.js --target=es2022 --minify && npm run build:roadmap",
-    "test": "node --test work/tests/*.test.ts",
-    "test:ui": "playwright test --config work/e2e/playwright.config.mjs",
-    "start": "node work/src/server/main.ts",
-    "build:roadmap": "node work/preview/build.mjs",
-    "preview:roadmap": "node work/preview/build.mjs --serve",
-    "source": "node work/src/server/source.ts"
+    "check": "node scripts/check-boundaries.mjs && tsc --noEmit && tsc -p bearing/worlds/doom/engine",
+    "build": "npm run check && node scripts/build.mjs",
+    "build:engine": "node bearing/worlds/doom/engine/build.mjs",
+    "build:roadmap": "node scripts/build.mjs --roadmap",
+    "preview:roadmap": "node scripts/build.mjs --serve",
+    "test": "node --test tests/*/*.test.ts",
+    "test:ui": "playwright test --config tests/e2e/playwright.config.mjs",
+    "start": "node server/main.ts",
+    "source": "node server/source.ts"
   },
   "devDependencies": {
     "@dagrejs/dagre": "3.1.5",
